@@ -10,12 +10,11 @@ export interface TuitionCardProps {
   monthlyFee: number;
   tutorName: string;
   bannerImage?: string;
+  location?: string;
 }
 
 /**
  * Reusable card displaying a single tuition listing.
- *
- * Layout: equal-height card (h-64), consistent width, responsive grid.
  */
 export function TuitionCard({
   id,
@@ -26,51 +25,52 @@ export function TuitionCard({
   monthlyFee,
   tutorName,
   bannerImage,
+  location,
 }: TuitionCardProps) {
   const bannerSrc = bannerImage ? bannerImage : undefined;
 
   return (
-    <div className="bg-card rounded-xl border border-border p-6 shadow-xs sm:p-8 lg:p-10 h-64 relative">
-      {/* Header information */}
-      <div className="flex flex-col space-y-3">
-        <h3 className="text-xl font-bold">{title}</h3>
-        <p className="text-sm text-muted-foreground">{subject}</p>
-        <p className="text-sm text-muted-foreground">Class Level: {classLevel}</p>
-        <p className="text-sm text-muted-foreground">Mode: {mode}</p>
-        <p className="text-sm text-muted-foreground mt-4">Monthly Fee: ${monthlyFee}/mo</p>
-
-        {/* Tutor details */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="font-medium text-base">Tutor:</span>
-            <div className="flex items-center gap-2">
-              <Link
-                href={`/tuitions/${id}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:text-primary-foreground"
-              >
-                View Details
-              </Link>
-              <span className="text-xs text-muted-foreground">{tutorName}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Banner image */}
-        {bannerSrc ? (
+    <div className="group flex h-full flex-col rounded-xl border border-border bg-card p-6 shadow-xs transition-shadow hover:shadow-lg sm:p-8">
+      {bannerSrc ? (
+        <div className="relative h-40 w-full overflow-hidden rounded-lg">
           <Image
             src={bannerSrc}
             alt={`Banner for ${title}`}
-            width={1200}
-            height={800}
-            className="w-full h-auto rounded-xl shadow-lg"
+            fill
+            className="object-cover"
+            sizes="(max-width: 1024px) 100vw, 33vw"
           />
-        ) : (
-          <div className="flex h-16 items-center justify-center rounded-xl bg-muted text-sm text-muted-foreground">
-            No image available
-          </div>
-        )}
+        </div>
+      ) : (
+        <div className="flex h-40 items-center justify-center rounded-lg bg-muted text-sm text-muted-foreground">
+          No image available
+        </div>
+      )}
+
+      <div className="mt-4 flex flex-1 flex-col space-y-3">
+        <div className="flex flex-wrap gap-2">
+          <span className="inline-flex items-center rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+            {subject}
+          </span>
+          <span className="inline-flex items-center rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+            Class Level: {classLevel}
+          </span>
+          <span className="inline-flex items-center rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+            Mode: {mode}
+          </span>
+        </div>
+
+        <h3 className="text-xl font-bold">{title}</h3>
+        {location && <p className="text-sm text-muted-foreground">{location}</p>}
+        <p className="text-sm text-muted-foreground">Tutor: {tutorName}</p>
+        <p className="text-sm font-semibold">Monthly Fee: ${monthlyFee}/mo</p>
+
+        <Link
+          href={`/tuitions/${id}`}
+          className="mt-auto inline-flex h-11 items-center justify-center rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        >
+          View Details
+        </Link>
       </div>
     </div>
   );
