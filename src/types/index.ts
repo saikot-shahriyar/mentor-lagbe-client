@@ -67,3 +67,11 @@ export interface Payment {
   paymentStatus: string;
   paidAt: string;
 }
+
+export interface PlatformStats {
+  totalTutors: number;
+  totalStudents: number;
+  activeTuitions: number;
+  totalTuitions: number;
+  acceptedApplications: number;
+}

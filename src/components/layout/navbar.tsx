@@ -236,7 +236,7 @@ export function Navbar({
             <div className="flex items-center gap-2 border-l border-border pl-3">
               <UserAvatar image={user.image} displayName={displayName} />
               <div className="hidden lg:flex lg:flex-col lg:leading-tight">
-                <span className="max-w-[130px] truncate text-sm font-semibold text-foreground">
+                <span className="max-w-32.5 truncate text-sm font-semibold text-foreground">
                   {displayName}
                 </span>
               </div>
