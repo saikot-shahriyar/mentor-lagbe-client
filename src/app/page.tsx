@@ -1,21 +1,10 @@
-import { HomeSection, SectionHeader } from "@/components/home/home-section";
 import { Hero } from "@/components/home/hero";
 import { FeaturedTuitions } from "@/components/home/featured-tuitions";
 import { PricingSection } from "@/components/home/pricing";
 import { HowItWorks } from "@/components/home/how-it-works";
 import { PopularSubjects } from "@/components/home/popular-subjects";
-
-interface PlaceholderSlotProps {
-  label: string;
-}
-
-function PlaceholderSlot({ label }: PlaceholderSlotProps) {
-  return (
-    <div className="mt-8 rounded-xl border border-dashed border-border bg-card/60 p-8 text-center text-sm text-muted-foreground">
-      {label}
-    </div>
-  );
-}
+import { PlatformStats } from "@/components/home/platform-stats";
+import { Testimonials } from "@/components/home/testimonials";
 
 export default function HomePage() {
   return (
@@ -40,30 +29,10 @@ export default function HomePage() {
       <PopularSubjects />
 
       {/* 6. Platform Statistics */}
-      <HomeSection
-        id="platform-stats"
-        headingId="platform-stats-heading"
-        variant="muted"
-      >
-        <SectionHeader
-          headingId="platform-stats-heading"
-          eyebrow="Platform Statistics"
-          title="Live MentorLagbe Community Metrics"
-          description="Real-time counts from our active tutors, students, and approved tuition listings."
-        />
-        <PlaceholderSlot label="Platform Statistics section will be implemented in Sub-step 13.7." />
-      </HomeSection>
+      <PlatformStats />
 
       {/* 7. Testimonials */}
-      <HomeSection id="testimonials" headingId="testimonials-heading">
-        <SectionHeader
-          headingId="testimonials-heading"
-          eyebrow="Community Voices"
-          title="Built for Students and Tutors"
-          description="See how MentorLagbe supports structured learning and mentorship."
-        />
-        <PlaceholderSlot label="Testimonials section will be implemented in Sub-step 13.8." />
-      </HomeSection>
+      <Testimonials />
     </main>
   );
 }
