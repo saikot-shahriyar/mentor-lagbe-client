@@ -9,7 +9,6 @@ export interface TuitionCardProps {
   mode: "Online" | "Offline";
   monthlyFee: number;
   tutorName: string;
-  tutorEmail: string;
   bannerImage?: string;
 }
 
@@ -26,7 +25,6 @@ export function TuitionCard({
   mode,
   monthlyFee,
   tutorName,
-  tutorEmail,
   bannerImage,
 }: TuitionCardProps) {
   const bannerSrc = bannerImage ? bannerImage : undefined;
@@ -60,7 +58,7 @@ export function TuitionCard({
         </div>
 
         {/* Banner image */}
-        {bannerSrc && (
+        {bannerSrc ? (
           <Image
             src={bannerSrc}
             alt={`Banner for ${title}`}
@@ -68,6 +66,10 @@ export function TuitionCard({
             height={800}
             className="w-full h-auto rounded-xl shadow-lg"
           />
+        ) : (
+          <div className="flex h-16 items-center justify-center rounded-xl bg-muted text-sm text-muted-foreground">
+            No image available
+          </div>
         )}
       </div>
     </div>

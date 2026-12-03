@@ -1,7 +1,7 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import type { ReactNode } from "react";
 
 interface Props {
-  children?: React.ReactNode;
+  children?: ReactNode;
 }
 
 /**

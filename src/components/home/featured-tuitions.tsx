@@ -1,6 +1,11 @@
+"use client";
+
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { apiFetch } from "@/lib/api";
 import { Tuition } from "@/types";
+import { SkeletonCard } from "@/components/home/SkeletonCard";
+import { TuitionCard } from "@/components/home/tuition-card";
 
 export function FeaturedTuitions() {
   const [tuitions, setTuitions] = useState<Tuition[]>([]);
@@ -14,12 +19,12 @@ export function FeaturedTuitions() {
       try {
         const res = await apiFetch<Tuition[]>("/api/tuitions?limit=6");
         if (!cancelled) {
-          setTuitions(res.data ?? []);
+          setTuitions(res ?? []);
           setLoading(false);
         }
       } catch (e) {
         if (!cancelled) {
-          setError(e.message || "Failed to load tuitions.");
+          setError(e instanceof Error ? e.message : "Failed to load tuitions.");
           setLoading(false);
         }
       }
@@ -35,9 +40,7 @@ export function FeaturedTuitions() {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-12">
         {[...Array(6)].map((_, i) => (
-          <SkeletonCard key={i}>
-            <Skeleton />
-          </SkeletonCard>
+          <SkeletonCard key={i} />
         ))}
       </div>
     );
@@ -47,7 +50,7 @@ export function FeaturedTuitions() {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-12 text-center">
         <div className="flex items-center justify-center py-8">
-          <p className="text-lg font-semibold text-red-600">Couldn't Load Tuitions</p>
+          <p className="text-lg font-semibold text-red-600">Could Not Load Tuitions</p>
           <p className="mt-2 text-sm text-muted-foreground">{error}</p>
           <button onClick={() => window.location.reload()} className="ml-4 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
             Retry
@@ -81,7 +84,6 @@ export function FeaturedTuitions() {
           mode={t.mode}
           monthlyFee={t.monthlyFee}
           tutorName={t.tutorName}
-          tutorEmail={t.tutorEmail},
           bannerImage={t.bannerImage}
         />
       ))}
