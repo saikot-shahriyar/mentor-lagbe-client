@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
+import { Navbar } from "@/components/layout/navbar";
 import { Providers } from "@/providers/providers";
 import "./globals.css";
 
@@ -38,7 +39,10 @@ export default function RootLayout({
       className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground font-sans">
-        <Providers>{children}</Providers>
+        <Providers>
+          <Navbar />
+          <div className="flex-1">{children}</div>
+        </Providers>
       </body>
     </html>
   );
