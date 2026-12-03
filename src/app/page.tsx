@@ -2,6 +2,7 @@ import { HomeSection, SectionHeader } from "@/components/home/home-section";
 import { Hero } from "@/components/home/hero";
 import { FeaturedTuitions } from "@/components/home/featured-tuitions";
 import { PricingSection } from "@/components/home/pricing";
+import { HowItWorks } from "@/components/home/how-it-works";
 
 interface PlaceholderSlotProps {
   label: string;
@@ -32,19 +33,7 @@ export default function HomePage() {
       <PricingSection />
 
       {/* 4. How MentorLagbe Works */}
-      <HomeSection
-        id="how-it-works"
-        headingId="how-it-works-heading"
-        variant="muted"
-      >
-        <SectionHeader
-          headingId="how-it-works-heading"
-          eyebrow="How It Works"
-          title="Simple Steps to Get Started"
-          description="From discovering the right tutor to managing your tuition journey in one place."
-        />
-        <PlaceholderSlot label="How MentorLagbe Works section will be implemented in Sub-step 13.5." />
-      </HomeSection>
+      <HowItWorks />
 
       {/* 5. Top Subjects */}
       <HomeSection id="top-subjects" headingId="top-subjects-heading">

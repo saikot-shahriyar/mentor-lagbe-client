@@ -32,12 +32,8 @@ const PRICING_PLANS: PricingPlan[] = [
     plan: "Student Pro",
     price: 10,
     period: "/month",
-    description: "All Student Free features plus premium benefits.",
-    features: [
-      "All Student Free features",
-      "Unlimited tuition bookmarks",
-      "Priority booking",
-    ],
+    description: "All Student Free features.",
+    features: ["All Student Free features"],
     ctaLabel: "Upgrade to Pro",
     href: "/sign-up",
     highlighted: true,
@@ -60,12 +56,8 @@ const PRICING_PLANS: PricingPlan[] = [
     plan: "Tutor Pro",
     price: 15,
     period: "/month",
-    description: "All Tutor Free features plus premium benefits.",
-    features: [
-      "All Tutor Free features",
-      "Unlimited tuition posts",
-      "Verified badge",
-    ],
+    description: "All Tutor Free features plus unlimited tuition posts.",
+    features: ["All Tutor Free features", "Unlimited tuition posts"],
     ctaLabel: "Upgrade to Pro",
     href: "/sign-up",
     highlighted: true,
@@ -75,10 +67,8 @@ const PRICING_PLANS: PricingPlan[] = [
 function PricingCard({ plan }: { plan: PricingPlan }) {
   const isPro = plan.price > 0;
   const badge = plan.highlighted ? (plan.price === 10 ? "Most Popular" : "Best Value") : undefined;
-
-  const ctaClassName = isPro
-    ? "inline-flex h-11 items-center justify-center rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-    : "inline-flex h-11 items-center justify-center rounded-lg border border-border bg-card px-6 text-sm font-semibold text-foreground shadow-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
+  const freeCtaClassName =
+    "inline-flex h-11 items-center justify-center rounded-lg border border-border bg-card px-6 text-sm font-semibold text-foreground shadow-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
 
   return (
     <div
@@ -120,9 +110,19 @@ function PricingCard({ plan }: { plan: PricingPlan }) {
         ))}
       </ul>
 
-      <Link href={plan.href} className={ctaClassName}>
-        {plan.ctaLabel}
-      </Link>
+      {isPro ? (
+        <button
+          type="button"
+          disabled
+          className="inline-flex h-11 items-center justify-center rounded-lg bg-primary/10 px-6 text-sm font-semibold text-primary/70 opacity-60 cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        >
+          Coming Soon
+        </button>
+      ) : (
+        <Link href={plan.href} className={freeCtaClassName}>
+          {plan.ctaLabel}
+        </Link>
+      )}
     </div>
   );
 }
