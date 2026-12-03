@@ -13,7 +13,7 @@ import { TuitionCard } from "@/components/home/tuition-card";
 import { SkeletonCard } from "@/components/home/SkeletonCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiFetch } from "@/lib/api";
-import type { Tuition } from "@/types";
+import type { Tuition, TuitionMode } from "@/types";
 
 const SUBJECT_OPTIONS = ["Mathematics", "Physics", "Programming", "IELTS"];
 
@@ -30,11 +30,20 @@ const CLASS_LEVEL_OPTIONS = [
   "Class 10",
   "Class 11",
   "Class 12",
+  "SSC",
+  "HSC",
 ];
 
-const MODE_OPTIONS = ["Online", "Offline"];
+const MODE_OPTIONS: TuitionMode[] = ["Online", "Offline"];
 
 const SEARCH_DEBOUNCE_MS = 300;
+
+function normalizeModeParam(rawMode: string): string {
+  const trimmed = rawMode.trim().toLowerCase();
+  if (trimmed === "online") return "Online";
+  if (trimmed === "offline") return "Offline";
+  return rawMode.trim();
+}
 
 function TuitionsResultsSkeleton() {
   return (
@@ -60,8 +69,7 @@ function TuitionsPageSkeleton() {
       </section>
       <div className="mt-8 rounded-xl border border-border bg-card p-6 shadow-xs sm:p-8">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          <Skeleton className="h-11 w-full" />
-          <Skeleton className="h-11 w-full" />
+          <Skeleton className="h-11 w-full sm:col-span-2 lg:col-span-2" />
           <Skeleton className="h-11 w-full" />
           <Skeleton className="h-11 w-full" />
           <Skeleton className="h-11 w-full" />
@@ -76,15 +84,16 @@ function BrowseTuitions() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+
   const urlSearch = (searchParams.get("search") ?? "").trim();
+  const urlSubject = (searchParams.get("subject") ?? "").trim();
+  const urlClassLevel = (searchParams.get("classLevel") ?? "").trim();
+  const urlMode = normalizeModeParam(searchParams.get("mode") ?? "");
 
   const [searchInput, setSearchInput] = useState(urlSearch);
   const [tuitions, setTuitions] = useState<Tuition[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [subject, setSubject] = useState("");
-  const [classLevel, setClassLevel] = useState("");
-  const [mode, setMode] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
 
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -97,7 +106,7 @@ function BrowseTuitions() {
     }
   }, []);
 
-  // Keep the local input in sync when the URL changes (e.g., back/forward navigation).
+  // Keep the local search input in sync when the URL changes (e.g., back/forward navigation).
   useEffect(() => {
     if (prevUrlSearchRef.current !== urlSearch) {
       prevUrlSearchRef.current = urlSearch;
@@ -107,25 +116,38 @@ function BrowseTuitions() {
     }
   }, [urlSearch]);
 
+  const updateUrlParams = useCallback(
+    (updates: Record<string, string | null>) => {
+      const params = new URLSearchParams(searchParams.toString());
+      for (const [key, value] of Object.entries(updates)) {
+        const trimmed = value?.trim() ?? "";
+        if (trimmed) {
+          params.set(key, trimmed);
+        } else {
+          params.delete(key);
+        }
+      }
+      const nextQuery = params.toString();
+      const currentQuery = searchParams.toString();
+      if (nextQuery === currentQuery) {
+        return;
+      }
+      router.push(nextQuery ? `${pathname}?${nextQuery}` : pathname, {
+        scroll: false,
+      });
+    },
+    [pathname, router, searchParams],
+  );
+
   const commitSearch = useCallback(
     (value: string) => {
       const trimmed = value.trim();
       if (trimmed === urlSearch) {
         return;
       }
-      const params = new URLSearchParams(searchParams.toString());
-      if (trimmed) {
-        params.set("search", trimmed);
-      } else {
-        params.delete("search");
-      }
-      const queryString = params.toString();
-      router.push(
-        queryString ? `${pathname}?${queryString}` : pathname,
-        { scroll: false },
-      );
+      updateUrlParams({ search: trimmed });
     },
-    [pathname, router, searchParams, urlSearch],
+    [updateUrlParams, urlSearch],
   );
 
   // Debounce search input before syncing it to the URL.
@@ -160,16 +182,17 @@ function BrowseTuitions() {
     commitSearch("");
   };
 
-  const clearFilters = () => {
-    clearPendingSearchTimer();
-    setSearchInput("");
-    setSubject("");
-    setClassLevel("");
-    setMode("");
-    commitSearch("");
+  const handleClearAllFilters = () => {
+    updateUrlParams({
+      subject: null,
+      classLevel: null,
+      mode: null,
+    });
   };
 
-  // Fetch tuitions from the backend whenever the URL search param changes.
+  const hasActiveFilters = Boolean(urlSubject || urlClassLevel || urlMode);
+
+  // Fetch tuitions from the backend whenever search or filter URL params change.
   useEffect(() => {
     const controller = new AbortController();
     let cancelled = false;
@@ -179,9 +202,11 @@ function BrowseTuitions() {
       setError(null);
       try {
         const params = new URLSearchParams();
-        if (urlSearch) {
-          params.set("search", urlSearch);
-        }
+        if (urlSearch) params.set("search", urlSearch);
+        if (urlSubject) params.set("subject", urlSubject);
+        if (urlClassLevel) params.set("classLevel", urlClassLevel);
+        if (urlMode) params.set("mode", urlMode);
+
         const queryString = params.toString();
         const res = await apiFetch<Tuition[]>(
           queryString ? `/api/tuitions?${queryString}` : "/api/tuitions",
@@ -209,7 +234,17 @@ function BrowseTuitions() {
       cancelled = true;
       controller.abort();
     };
-  }, [reloadKey, urlSearch]);
+  }, [reloadKey, urlClassLevel, urlMode, urlSearch, urlSubject]);
+
+  const subjectOptions =
+    urlSubject && !SUBJECT_OPTIONS.includes(urlSubject)
+      ? [urlSubject, ...SUBJECT_OPTIONS]
+      : SUBJECT_OPTIONS;
+
+  const classLevelOptions =
+    urlClassLevel && !CLASS_LEVEL_OPTIONS.includes(urlClassLevel)
+      ? [urlClassLevel, ...CLASS_LEVEL_OPTIONS]
+      : CLASS_LEVEL_OPTIONS;
 
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
@@ -294,12 +329,14 @@ function BrowseTuitions() {
             </label>
             <select
               id="subject-filter"
-              value={subject}
-              onChange={(event) => setSubject(event.target.value)}
+              value={urlSubject}
+              onChange={(event) =>
+                updateUrlParams({ subject: event.target.value || null })
+              }
               className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <option value="">All Subjects</option>
-              {SUBJECT_OPTIONS.map((option) => (
+              {subjectOptions.map((option) => (
                 <option key={option} value={option}>
                   {option}
                 </option>
@@ -316,12 +353,14 @@ function BrowseTuitions() {
             </label>
             <select
               id="class-level-filter"
-              value={classLevel}
-              onChange={(event) => setClassLevel(event.target.value)}
+              value={urlClassLevel}
+              onChange={(event) =>
+                updateUrlParams({ classLevel: event.target.value || null })
+              }
               className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <option value="">All Levels</option>
-              {CLASS_LEVEL_OPTIONS.map((option) => (
+              <option value="">All Classes</option>
+              {classLevelOptions.map((option) => (
                 <option key={option} value={option}>
                   {option}
                 </option>
@@ -329,52 +368,66 @@ function BrowseTuitions() {
             </select>
           </div>
 
-          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end lg:flex-col lg:items-stretch">
-            <div className="flex-1">
-              <label
-                htmlFor="mode-filter"
-                className="mb-2 block text-sm font-medium text-foreground"
-              >
-                Mode
-              </label>
-              <select
-                id="mode-filter"
-                value={mode}
-                onChange={(event) => setMode(event.target.value)}
-                className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <option value="">All Modes</option>
-                {MODE_OPTIONS.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div>
+            <label
+              htmlFor="mode-filter"
+              className="mb-2 block text-sm font-medium text-foreground"
+            >
+              Mode
+            </label>
+            <select
+              id="mode-filter"
+              value={urlMode}
+              onChange={(event) =>
+                updateUrlParams({ mode: event.target.value || null })
+              }
+              className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <option value="">All Modes</option>
+              {MODE_OPTIONS.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
-        {(urlSearch || searchInput || subject || classLevel || mode) && (
+        {(urlSearch || hasActiveFilters) && (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-sm">
-            <p className="text-muted-foreground">
-              {urlSearch ? (
-                <>
-                  Showing results for{" "}
-                  <span className="font-semibold text-foreground">
-                    &ldquo;{urlSearch}&rdquo;
-                  </span>
-                </>
-              ) : (
-                "Active search/filter inputs"
+            <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
+              <span>Active:</span>
+              {urlSearch && (
+                <span className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-medium text-foreground">
+                  Search: &ldquo;{urlSearch}&rdquo;
+                </span>
               )}
-            </p>
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="inline-flex h-9 items-center justify-center rounded-lg border border-border bg-background px-4 text-xs font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              Clear Search
-            </button>
+              {urlSubject && (
+                <span className="inline-flex items-center rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
+                  Subject: {urlSubject}
+                </span>
+              )}
+              {urlClassLevel && (
+                <span className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-medium text-foreground">
+                  Class: {urlClassLevel}
+                </span>
+              )}
+              {urlMode && (
+                <span className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-medium text-foreground">
+                  Mode: {urlMode}
+                </span>
+              )}
+            </div>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={handleClearAllFilters}
+                className="inline-flex h-9 items-center justify-center rounded-lg border border-border bg-background px-4 text-xs font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                Clear All
+              </button>
+            )}
           </div>
         )}
       </section>
@@ -405,19 +458,30 @@ function BrowseTuitions() {
             No Tuition Listings Found
           </p>
           <p className="mt-2">
-            {urlSearch
-              ? `We couldn't find any approved tuition listings matching "${urlSearch}".`
+            {urlSearch || hasActiveFilters
+              ? "We couldn't find any approved tuition listings matching your current search or filters."
               : "No approved and active tuition listings are available right now."}
           </p>
-          {urlSearch && (
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="mt-6 inline-flex h-11 items-center justify-center rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              Clear Search
-            </button>
-          )}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={handleClearAllFilters}
+                className="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                Clear All Filters
+              </button>
+            )}
+            {urlSearch && (
+              <button
+                type="button"
+                onClick={handleClearSearch}
+                className="inline-flex h-11 items-center justify-center rounded-lg border border-border bg-card px-6 text-sm font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                Clear Search
+              </button>
+            )}
+          </div>
         </div>
       ) : (
         <section aria-label="Tuition listings" className="mt-8">
