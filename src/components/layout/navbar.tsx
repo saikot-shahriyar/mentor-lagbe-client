@@ -192,8 +192,8 @@ export function Navbar({
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={`rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:px-3.5 ${active
-                    ? "bg-primary/10 font-semibold text-primary"
-                    : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                  ? "bg-primary/10 font-semibold text-primary"
+                  : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
                   }`}
               >
                 {item.label}
@@ -211,8 +211,8 @@ export function Navbar({
                 isRouteActive(pathname, dashboardHref) ? "page" : undefined
               }
               className={`rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isRouteActive(pathname, dashboardHref)
-                  ? "bg-primary/10 font-semibold text-primary"
-                  : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                ? "bg-primary/10 font-semibold text-primary"
+                : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
             >
               Dashboard
@@ -226,8 +226,8 @@ export function Navbar({
                   : undefined
               }
               className={`rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isRouteActive(pathname, "/dashboard/profile")
-                  ? "bg-primary/10 font-semibold text-primary"
-                  : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                ? "bg-primary/10 font-semibold text-primary"
+                : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
             >
               Update Profile
@@ -335,8 +335,8 @@ export function Navbar({
                   onClick={closeMenu}
                   aria-current={active ? "page" : undefined}
                   className={`rounded-lg px-3.5 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${active
-                      ? "bg-primary/10 font-semibold text-primary"
-                      : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                    ? "bg-primary/10 font-semibold text-primary"
+                    : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
                     }`}
                 >
                   {item.label}
@@ -375,8 +375,8 @@ export function Navbar({
                   isRouteActive(pathname, dashboardHref) ? "page" : undefined
                 }
                 className={`rounded-lg px-3.5 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isRouteActive(pathname, dashboardHref)
-                    ? "bg-primary/10 font-semibold text-primary"
-                    : "font-medium text-foreground hover:bg-muted"
+                  ? "bg-primary/10 font-semibold text-primary"
+                  : "font-medium text-foreground hover:bg-muted"
                   }`}
               >
                 Dashboard
@@ -391,8 +391,8 @@ export function Navbar({
                     : undefined
                 }
                 className={`rounded-lg px-3.5 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isRouteActive(pathname, "/dashboard/profile")
-                    ? "bg-primary/10 font-semibold text-primary"
-                    : "font-medium text-foreground hover:bg-muted"
+                  ? "bg-primary/10 font-semibold text-primary"
+                  : "font-medium text-foreground hover:bg-muted"
                   }`}
               >
                 Update Profile
