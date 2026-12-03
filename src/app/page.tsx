@@ -1,6 +1,7 @@
 import { HomeSection, SectionHeader } from "@/components/home/home-section";
 import { Hero } from "@/components/home/hero";
 import { FeaturedTuitions } from "@/components/home/featured-tuitions";
+import { PricingSection } from "@/components/home/pricing";
 
 interface PlaceholderSlotProps {
   label: string;
@@ -28,15 +29,7 @@ export default function HomePage() {
       <FeaturedTuitions />
 
       {/* 3. Pricing / Pro Plans */}
-      <HomeSection id="pricing" headingId="pricing-heading">
-        <SectionHeader
-          headingId="pricing-heading"
-          eyebrow="Pricing & Plans"
-          title="Flexible Plans for Students & Tutors"
-          description="Start free or upgrade to Pro for expanded mentorship and posting capabilities."
-        />
-        <PlaceholderSlot label="Pricing & Pro Plans section will be implemented in Sub-step 13.4." />
-      </HomeSection>
+      <PricingSection />
 
       {/* 4. How MentorLagbe Works */}
       <HomeSection
