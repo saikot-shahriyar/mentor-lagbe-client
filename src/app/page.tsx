@@ -3,6 +3,7 @@ import { Hero } from "@/components/home/hero";
 import { FeaturedTuitions } from "@/components/home/featured-tuitions";
 import { PricingSection } from "@/components/home/pricing";
 import { HowItWorks } from "@/components/home/how-it-works";
+import { PopularSubjects } from "@/components/home/popular-subjects";
 
 interface PlaceholderSlotProps {
   label: string;
@@ -36,15 +37,7 @@ export default function HomePage() {
       <HowItWorks />
 
       {/* 5. Top Subjects */}
-      <HomeSection id="top-subjects" headingId="top-subjects-heading">
-        <SectionHeader
-          headingId="top-subjects-heading"
-          eyebrow="Top Subjects"
-          title="Popular Learning Tracks"
-          description="Browse tuitions across core academic subjects, programming, and test preparation."
-        />
-        <PlaceholderSlot label="Top Subjects section will be implemented in Sub-step 13.6." />
-      </HomeSection>
+      <PopularSubjects />
 
       {/* 6. Platform Statistics */}
       <HomeSection
