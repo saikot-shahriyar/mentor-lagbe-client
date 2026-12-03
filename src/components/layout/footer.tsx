@@ -97,8 +97,8 @@ function SocialIcon({ icon }: { icon: SocialLink["icon"] }) {
   }
 }
 
-export async function Footer() {
-  "use cache";
+export function Footer() {
+
   const currentYear = new Date().getFullYear();
 
   return (
