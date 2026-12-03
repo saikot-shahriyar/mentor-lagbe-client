@@ -1,5 +1,6 @@
 import { HomeSection, SectionHeader } from "@/components/home/home-section";
 import { Hero } from "@/components/home/hero";
+import { FeaturedTuitions } from "@/components/home/featured-tuitions";
 
 interface PlaceholderSlotProps {
   label: string;
@@ -24,20 +25,7 @@ export default function HomePage() {
       />
 
       {/* 2. Featured Tuitions */}
-      <HomeSection
-        id="featured-tuitions"
-        headingId="featured-tuitions-heading"
-        variant="muted"
-      >
-        <SectionHeader
-          headingId="featured-tuitions-heading"
-          eyebrow="Featured Tuitions"
-          title="Latest Approved Tuition Listings"
-          description="Explore recently approved and active tuition batches and 1-on-1 mentorship opportunities."
-          align="left"
-        />
-        <PlaceholderSlot label="Featured Tuitions section will be implemented in Sub-step 13.3." />
-      </HomeSection>
+      <FeaturedTuitions />
 
       {/* 3. Pricing / Pro Plans */}
       <HomeSection id="pricing" headingId="pricing-heading">
