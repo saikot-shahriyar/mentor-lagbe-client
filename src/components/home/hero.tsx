@@ -41,11 +41,11 @@ function HeroIllustration() {
       className="h-auto w-full max-w-md"
     >
       {/* Soft backdrop */}
-      <circle cx="280" cy="225" r="185" fill="#eef2ff" />
-      <circle cx="280" cy="225" r="135" fill="#e0e7ff" />
+      <circle cx="280" cy="225" r="185" fill="var(--hero-bg)" />
+      <circle cx="280" cy="225" r="135" fill="var(--hero-bg-accent)" />
 
       {/* Decorative dots */}
-      <g fill="#c7d2fe">
+      <g fill="var(--hero-surface-stroke)">
         <circle cx="110" cy="110" r="6" />
         <circle cx="150" cy="90" r="4" />
         <circle cx="430" cy="90" r="5" />
@@ -61,14 +61,14 @@ function HeroIllustration() {
           width="96"
           height="46"
           rx="13"
-          fill="#ffffff"
-          stroke="#e0e7ff"
+          fill="var(--hero-surface)"
+          stroke="var(--hero-surface-stroke)"
           strokeWidth="2"
         />
         <path
           d="M388 119l10 10 18-20"
           fill="none"
-          stroke="#4f46e5"
+          stroke="var(--primary)"
           strokeWidth="5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -77,15 +77,22 @@ function HeroIllustration() {
 
       {/* Graduation cap with tassel */}
       <g>
-        <path d="M150 200 L200 148 L250 200 Z" fill="#4f46e5" />
-        <rect x="135" y="200" width="190" height="18" rx="9" fill="#4338ca" />
+        <path d="M150 200 L200 148 L250 200 Z" fill="var(--primary)" />
+        <rect
+          x="135"
+          y="200"
+          width="190"
+          height="18"
+          rx="9"
+          fill="var(--hero-primary-deep)"
+        />
         <path
           d="M200 218 L200 252"
-          stroke="#f59e0b"
+          stroke="var(--hero-accent)"
           strokeWidth="6"
           strokeLinecap="round"
         />
-        <circle cx="200" cy="260" r="8" fill="#f59e0b" />
+        <circle cx="200" cy="260" r="8" fill="var(--hero-accent)" />
       </g>
 
       {/* Open mentorship book */}
@@ -96,8 +103,8 @@ function HeroIllustration() {
           width="50"
           height="88"
           rx="8"
-          fill="#ffffff"
-          stroke="#c7d2fe"
+          fill="var(--hero-surface)"
+          stroke="var(--hero-surface-stroke)"
           strokeWidth="3"
         />
         <rect
@@ -106,8 +113,8 @@ function HeroIllustration() {
           width="50"
           height="88"
           rx="8"
-          fill="#ffffff"
-          stroke="#c7d2fe"
+          fill="var(--hero-surface)"
+          stroke="var(--hero-surface-stroke)"
           strokeWidth="3"
         />
         <line
@@ -115,13 +122,41 @@ function HeroIllustration() {
           y1="352"
           x2="330"
           y2="352"
-          stroke="#c7d2fe"
+          stroke="var(--hero-surface-stroke)"
           strokeWidth="3"
         />
-        <rect x="242" y="328" width="26" height="6" rx="3" fill="#c7d2fe" />
-        <rect x="242" y="346" width="26" height="6" rx="3" fill="#c7d2fe" />
-        <rect x="292" y="328" width="26" height="6" rx="3" fill="#c7d2fe" />
-        <rect x="292" y="346" width="26" height="6" rx="3" fill="#c7d2fe" />
+        <rect
+          x="242"
+          y="328"
+          width="26"
+          height="6"
+          rx="3"
+          fill="var(--hero-surface-stroke)"
+        />
+        <rect
+          x="242"
+          y="346"
+          width="26"
+          height="6"
+          rx="3"
+          fill="var(--hero-surface-stroke)"
+        />
+        <rect
+          x="292"
+          y="328"
+          width="26"
+          height="6"
+          rx="3"
+          fill="var(--hero-surface-stroke)"
+        />
+        <rect
+          x="292"
+          y="346"
+          width="26"
+          height="6"
+          rx="3"
+          fill="var(--hero-surface-stroke)"
+        />
       </g>
     </svg>
   );

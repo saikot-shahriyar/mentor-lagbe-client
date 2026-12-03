@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
+  color-scheme: light;
   --background: #f8fafc;
   --foreground: #0f172a;
   --card: #ffffff;
@@ -19,6 +22,12 @@
   --input: #e2e8f0;
   --ring: #4f46e5;
   --radius: 0.75rem;
+  --hero-bg: #eef2ff;
+  --hero-bg-accent: #e0e7ff;
+  --hero-surface: #ffffff;
+  --hero-surface-stroke: #c7d2fe;
+  --hero-accent: #f59e0b;
+  --hero-primary-deep: #4338ca;
 }
 
 @theme inline {
@@ -47,26 +56,31 @@
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-    --card: #171717;
-    --card-foreground: #ededed;
-    --primary: #6366f1;
-    --primary-foreground: #ffffff;
-    --secondary: #1e293b;
-    --secondary-foreground: #f8fafc;
-    --muted: #1e293b;
-    --muted-foreground: #94a3b8;
-    --accent: #f59e0b;
-    --accent-foreground: #1c1917;
-    --destructive: #dc2626;
-    --destructive-foreground: #ffffff;
-    --border: #262626;
-    --input: #262626;
-    --ring: #6366f1;
-  }
+.dark {
+  color-scheme: dark;
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  --card: #171717;
+  --card-foreground: #ededed;
+  --primary: #6366f1;
+  --primary-foreground: #ffffff;
+  --secondary: #1e293b;
+  --secondary-foreground: #f8fafc;
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+  --accent: #f59e0b;
+  --accent-foreground: #1c1917;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #262626;
+  --input: #262626;
+  --ring: #6366f1;
+  --hero-bg: #1e1b4b;
+  --hero-bg-accent: #312e81;
+  --hero-surface: #1f2937;
+  --hero-surface-stroke: #4338ca;
+  --hero-accent: #f59e0b;
+  --hero-primary-deep: #818cf8;
 }
 
 @layer base {

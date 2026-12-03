@@ -52,7 +52,7 @@ export function FeaturedTuitions() {
         <div className="flex items-center justify-center py-8">
           <p className="text-lg font-semibold text-red-600">Could Not Load Tuitions</p>
           <p className="mt-2 text-sm text-muted-foreground">{error}</p>
-          <button onClick={() => window.location.reload()} className="ml-4 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+          <button onClick={() => window.location.reload()} className="ml-4 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors">
             Retry
           </button>
         </div>

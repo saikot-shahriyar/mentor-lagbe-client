@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
 import type { Role } from "@/types";
 
 interface NavItem {
@@ -233,6 +234,8 @@ export function Navbar({
               Update Profile
             </Link>
 
+            <ThemeToggle className="h-9 w-9 shrink-0" />
+
             <div className="flex items-center gap-2 border-l border-border pl-3">
               <UserAvatar image={user.image} displayName={displayName} />
               <div className="hidden lg:flex lg:flex-col lg:leading-tight">
@@ -258,6 +261,7 @@ export function Navbar({
           </div>
         ) : (
           <div className="hidden md:flex md:items-center md:gap-2.5">
+            <ThemeToggle className="h-9 w-9 shrink-0" />
             <Link
               href="/sign-in"
               className="rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -368,6 +372,11 @@ export function Navbar({
                 </span>
               </div>
 
+              <div className="flex items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-medium text-foreground">
+                <span>Theme</span>
+                <ThemeToggle className="h-9 w-9" />
+              </div>
+
               <Link
                 href={dashboardHref}
                 onClick={closeMenu}
@@ -409,6 +418,10 @@ export function Navbar({
             </div>
           ) : (
             <div className="mt-4 flex flex-col gap-2.5 border-t border-border pt-4">
+              <div className="flex items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-medium text-foreground">
+                <span>Theme</span>
+                <ThemeToggle className="h-9 w-9" />
+              </div>
               <Link
                 href="/sign-in"
                 onClick={closeMenu}
