@@ -1,3 +1,5 @@
+import type { PaginationMeta } from "@/types";
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 export class ApiError extends Error {
@@ -14,12 +16,18 @@ type ApiResponse<T> = {
   success: boolean;
   message: string;
   data?: T;
+  pagination?: PaginationMeta;
 };
 
-export async function apiFetch<T>(
+export interface PaginatedResult<T> {
+  data: T;
+  pagination: PaginationMeta;
+}
+
+async function requestApiPayload<T>(
   path: string,
   init: RequestInit = {},
-): Promise<T> {
+): Promise<ApiResponse<T>> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
     headers: {
@@ -39,5 +47,27 @@ export async function apiFetch<T>(
     );
   }
 
+  return payload;
+}
+
+export async function apiFetch<T>(
+  path: string,
+  init: RequestInit = {},
+): Promise<T> {
+  const payload = await requestApiPayload<T>(path, init);
   return payload.data as T;
+}
+
+export async function apiFetchPaginated<T>(
+  path: string,
+  init: RequestInit = {},
+): Promise<PaginatedResult<T>> {
+  const payload = await requestApiPayload<T>(path, init);
+  if (!payload.pagination) {
+    throw new ApiError("Pagination metadata missing from server response", 500);
+  }
+  return {
+    data: payload.data as T,
+    pagination: payload.pagination,
+  };
 }

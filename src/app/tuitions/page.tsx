@@ -11,9 +11,10 @@ import {
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { TuitionCard } from "@/components/home/tuition-card";
 import { SkeletonCard } from "@/components/home/SkeletonCard";
+import { Pagination } from "@/components/ui/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
-import { apiFetch } from "@/lib/api";
-import type { Tuition, TuitionMode } from "@/types";
+import { apiFetchPaginated } from "@/lib/api";
+import type { PaginationMeta, Tuition, TuitionMode } from "@/types";
 
 const SUBJECT_OPTIONS = ["Mathematics", "Physics", "Programming", "IELTS"];
 
@@ -36,13 +37,33 @@ const CLASS_LEVEL_OPTIONS = [
 
 const MODE_OPTIONS: TuitionMode[] = ["Online", "Offline"];
 
+const DEFAULT_PAGE_SIZE = 9;
 const SEARCH_DEBOUNCE_MS = 300;
+const POSITIVE_INT_REGEX = /^[1-9]\d*$/;
 
 function normalizeModeParam(rawMode: string): string {
   const trimmed = rawMode.trim().toLowerCase();
   if (trimmed === "online") return "Online";
   if (trimmed === "offline") return "Offline";
   return rawMode.trim();
+}
+
+function parsePageParam(rawPage: string | null): {
+  page: number;
+  isInvalid: boolean;
+} {
+  if (rawPage === null || rawPage.trim() === "") {
+    return { page: 1, isInvalid: false };
+  }
+  const trimmed = rawPage.trim();
+  if (!POSITIVE_INT_REGEX.test(trimmed)) {
+    return { page: 1, isInvalid: true };
+  }
+  const parsed = Number(trimmed);
+  if (!Number.isSafeInteger(parsed) || parsed < 1) {
+    return { page: 1, isInvalid: true };
+  }
+  return { page: parsed, isInvalid: false };
 }
 
 function TuitionsResultsSkeleton() {
@@ -89,10 +110,14 @@ function BrowseTuitions() {
   const urlSubject = (searchParams.get("subject") ?? "").trim();
   const urlClassLevel = (searchParams.get("classLevel") ?? "").trim();
   const urlMode = normalizeModeParam(searchParams.get("mode") ?? "");
+  const { page: urlPage, isInvalid: isInvalidPageParam } = parsePageParam(
+    searchParams.get("page"),
+  );
 
   const [searchInput, setSearchInput] = useState(urlSearch);
   const [tuitions, setTuitions] = useState<Tuition[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [pagination, setPagination] = useState<PaginationMeta | null>(null);
+  const [loading, setLoading] = useState(!isInvalidPageParam);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -145,7 +170,8 @@ function BrowseTuitions() {
       if (trimmed === urlSearch) {
         return;
       }
-      updateUrlParams({ search: trimmed });
+      // Reset pagination to page 1 when search changes.
+      updateUrlParams({ search: trimmed, page: null });
     },
     [updateUrlParams, urlSearch],
   );
@@ -182,18 +208,49 @@ function BrowseTuitions() {
     commitSearch("");
   };
 
+  const handleFilterChange = (
+    key: "subject" | "classLevel" | "mode",
+    value: string,
+  ) => {
+    // Reset pagination to page 1 whenever a filter changes.
+    updateUrlParams({
+      [key]: value || null,
+      page: null,
+    });
+  };
+
   const handleClearAllFilters = () => {
+    // Reset filters and page while preserving the current search query.
     updateUrlParams({
       subject: null,
       classLevel: null,
       mode: null,
+      page: null,
     });
+  };
+
+  const handlePageChange = (nextPage: number) => {
+    if (nextPage < 1 || nextPage === urlPage) {
+      return;
+    }
+    updateUrlParams({
+      page: nextPage === 1 ? null : String(nextPage),
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleGoToPageOne = () => {
+    updateUrlParams({ page: null });
   };
 
   const hasActiveFilters = Boolean(urlSubject || urlClassLevel || urlMode);
 
-  // Fetch tuitions from the backend whenever search or filter URL params change.
+  // Fetch paginated tuitions from the backend whenever URL params change.
   useEffect(() => {
+    if (isInvalidPageParam) {
+      return;
+    }
+
     const controller = new AbortController();
     let cancelled = false;
 
@@ -202,20 +259,22 @@ function BrowseTuitions() {
       setError(null);
       try {
         const params = new URLSearchParams();
+        params.set("page", String(urlPage));
+        params.set("limit", String(DEFAULT_PAGE_SIZE));
         if (urlSearch) params.set("search", urlSearch);
         if (urlSubject) params.set("subject", urlSubject);
         if (urlClassLevel) params.set("classLevel", urlClassLevel);
         if (urlMode) params.set("mode", urlMode);
 
-        const queryString = params.toString();
-        const res = await apiFetch<Tuition[]>(
-          queryString ? `/api/tuitions?${queryString}` : "/api/tuitions",
+        const res = await apiFetchPaginated<Tuition[]>(
+          `/api/tuitions?${params.toString()}`,
           { signal: controller.signal },
         );
         if (cancelled) {
           return;
         }
-        setTuitions(res ?? []);
+        setTuitions(res.data ?? []);
+        setPagination(res.pagination);
       } catch (e) {
         if (cancelled || controller.signal.aborted) {
           return;
@@ -234,7 +293,15 @@ function BrowseTuitions() {
       cancelled = true;
       controller.abort();
     };
-  }, [reloadKey, urlClassLevel, urlMode, urlSearch, urlSubject]);
+  }, [
+    isInvalidPageParam,
+    reloadKey,
+    urlClassLevel,
+    urlMode,
+    urlPage,
+    urlSearch,
+    urlSubject,
+  ]);
 
   const subjectOptions =
     urlSubject && !SUBJECT_OPTIONS.includes(urlSubject)
@@ -245,6 +312,11 @@ function BrowseTuitions() {
     urlClassLevel && !CLASS_LEVEL_OPTIONS.includes(urlClassLevel)
       ? [urlClassLevel, ...CLASS_LEVEL_OPTIONS]
       : CLASS_LEVEL_OPTIONS;
+
+  const isOutOfRangePage =
+    Boolean(pagination) &&
+    pagination!.totalItems > 0 &&
+    urlPage > pagination!.totalPages;
 
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
@@ -331,7 +403,7 @@ function BrowseTuitions() {
               id="subject-filter"
               value={urlSubject}
               onChange={(event) =>
-                updateUrlParams({ subject: event.target.value || null })
+                handleFilterChange("subject", event.target.value)
               }
               className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
@@ -355,7 +427,7 @@ function BrowseTuitions() {
               id="class-level-filter"
               value={urlClassLevel}
               onChange={(event) =>
-                updateUrlParams({ classLevel: event.target.value || null })
+                handleFilterChange("classLevel", event.target.value)
               }
               className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
@@ -379,7 +451,7 @@ function BrowseTuitions() {
               id="mode-filter"
               value={urlMode}
               onChange={(event) =>
-                updateUrlParams({ mode: event.target.value || null })
+                handleFilterChange("mode", event.target.value)
               }
               className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
@@ -433,7 +505,23 @@ function BrowseTuitions() {
       </section>
 
       {/* Results Area */}
-      {loading ? (
+      {isInvalidPageParam ? (
+        <div className="mt-8 rounded-xl border border-dashed border-border bg-card/60 p-8 text-center text-sm text-muted-foreground sm:p-12">
+          <p className="text-lg font-semibold text-foreground">
+            Invalid Page Number
+          </p>
+          <p className="mt-2">
+            The requested page number in the URL is not valid.
+          </p>
+          <button
+            type="button"
+            onClick={handleGoToPageOne}
+            className="mt-6 inline-flex h-11 items-center justify-center rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            Go to Page 1
+          </button>
+        </div>
+      ) : loading ? (
         <TuitionsResultsSkeleton />
       ) : error ? (
         <div
@@ -450,6 +538,24 @@ function BrowseTuitions() {
             className="mt-6 inline-flex h-11 items-center justify-center rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             Retry
+          </button>
+        </div>
+      ) : isOutOfRangePage ? (
+        <div className="mt-8 rounded-xl border border-dashed border-border bg-card/60 p-8 text-center text-sm text-muted-foreground sm:p-12">
+          <p className="text-lg font-semibold text-foreground">
+            Page {urlPage} Not Found
+          </p>
+          <p className="mt-2">
+            There are only {pagination!.totalPages}{" "}
+            {pagination!.totalPages === 1 ? "page" : "pages"} of matching
+            tuition listings.
+          </p>
+          <button
+            type="button"
+            onClick={handleGoToPageOne}
+            className="mt-6 inline-flex h-11 items-center justify-center rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            Go to Page 1
           </button>
         </div>
       ) : tuitions.length === 0 ? (
@@ -490,8 +596,15 @@ function BrowseTuitions() {
             <span className="font-semibold text-foreground">
               {tuitions.length}
             </span>{" "}
-            {tuitions.length === 1 ? "tuition listing" : "tuition listings"}
+            of{" "}
+            <span className="font-semibold text-foreground">
+              {pagination?.totalItems ?? tuitions.length}
+            </span>{" "}
+            {(pagination?.totalItems ?? tuitions.length) === 1
+              ? "tuition listing"
+              : "tuition listings"}
           </p>
+
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {tuitions.map((tuition) => (
               <TuitionCard
@@ -508,6 +621,15 @@ function BrowseTuitions() {
               />
             ))}
           </div>
+
+          {pagination && (
+            <Pagination
+              currentPage={pagination.currentPage}
+              totalPages={pagination.totalPages}
+              onPageChange={handlePageChange}
+              disabled={loading}
+            />
+          )}
         </section>
       )}
     </main>

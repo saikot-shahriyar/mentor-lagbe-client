@@ -75,3 +75,12 @@ export interface PlatformStats {
   totalTuitions: number;
   acceptedApplications: number;
 }
+
+export interface PaginationMeta {
+  currentPage: number;
+  limit: number;
+  totalItems: number;
+  totalPages: number;
+  hasPreviousPage: boolean;
+  hasNextPage: boolean;
+}
