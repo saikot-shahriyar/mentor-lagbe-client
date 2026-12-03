@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
+import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
 import { Providers } from "@/providers/providers";
 import "./globals.css";
@@ -42,6 +43,7 @@ export default function RootLayout({
         <Providers>
           <Navbar />
           <div className="flex-1">{children}</div>
+          <Footer />
         </Providers>
       </body>
     </html>
