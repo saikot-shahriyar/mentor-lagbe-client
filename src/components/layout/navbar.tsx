@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+
+import { signOut } from "@/lib/auth-client";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { useAuthSession } from "@/hooks/use-auth-session";
 import type { Role } from "@/types";
 
 interface NavItem {
@@ -13,8 +16,8 @@ interface NavItem {
 }
 
 /**
- * Expected user data contract for future BetterAuth session integration.
- * Compatible with `User` from `@/types` as well as partial session user payloads.
+ * Expected user data contract for auth UI.
+ * Compatible with `User` from `@/types` and BetterAuth session user payloads.
  */
 export interface NavbarUser {
   name?: string | null;
@@ -24,11 +27,11 @@ export interface NavbarUser {
 }
 
 export interface NavbarProps {
-  /** Authenticated user session data. Omit or pass null for guest visitors. */
+  /** Optional override for authenticated user (used mainly for testing/compatibility). */
   user?: NavbarUser | null;
-  /** Sign-out handler to be wired to BetterAuth in Step 2. */
+  /** Optional sign-out handler override. */
   onSignOut?: () => void | Promise<void>;
-  /** Disables the Sign Out button while a sign-out request is in flight. */
+  /** Optional external sign-out loading state. */
   isSigningOut?: boolean;
 }
 
@@ -53,8 +56,7 @@ const ROLE_LABELS: Record<Role, string> = {
 
 const ROLE_BADGE_STYLES: Record<Role, string> = {
   student: "border-primary/20 bg-primary/10 text-primary",
-  tutor:
-    "border-accent/30 bg-accent/15 text-amber-700 dark:text-amber-300",
+  tutor: "border-accent/30 bg-accent/15 text-amber-700 dark:text-amber-300",
   admin: "border-destructive/20 bg-destructive/10 text-destructive",
 };
 
@@ -108,14 +110,29 @@ function UserAvatar({ image, displayName }: UserAvatarProps) {
   );
 }
 
+function AuthAreaSkeleton() {
+  return (
+    <div
+      className="hidden items-center gap-2.5 md:flex"
+      aria-hidden="true"
+    >
+      <div className="h-9 w-9 rounded-lg bg-muted animate-pulse" />
+      <div className="h-9 w-20 rounded-lg bg-muted animate-pulse" />
+      <div className="h-9 w-20 rounded-lg bg-muted animate-pulse" />
+    </div>
+  );
+}
+
 export function Navbar({
-  user = null,
+  user: userOverride,
   onSignOut,
-  isSigningOut = false,
-}: NavbarProps) {
+  isSigningOut: isSigningOutOverride,
+}: NavbarProps = {}) {
   const pathname = usePathname();
-  // Store the pathname where the menu was opened so route changes auto-close it.
+  const router = useRouter();
+  const { user: sessionUser, isPending } = useAuthSession();
   const [openAtPath, setOpenAtPath] = useState<string | null>(null);
+  const [isSigningOut, setIsSigningOut] = useState(false);
   const isMobileMenuOpen = openAtPath === pathname;
 
   useEffect(() => {
@@ -135,19 +152,52 @@ export function Navbar({
   const toggleMenu = () =>
     setOpenAtPath((prev) => (prev === pathname ? null : pathname));
 
+  const resolvedUser: NavbarUser | null =
+    userOverride !== undefined
+      ? userOverride
+      : sessionUser
+        ? {
+            name: sessionUser.name,
+            email: sessionUser.email,
+            image: sessionUser.image,
+            role: sessionUser.role,
+          }
+        : null;
+
+  const signingOut = isSigningOutOverride ?? isSigningOut;
+  const showSessionLoading = userOverride === undefined && isPending;
+
   const handleSignOut = async () => {
+    if (signingOut) return;
     closeMenu();
-    if (!onSignOut) {
-      toast.info("Sign out will be available once authentication is connected.");
+
+    if (onSignOut) {
+      await onSignOut();
       return;
     }
-    await onSignOut();
+
+    setIsSigningOut(true);
+    try {
+      const { error } = await signOut();
+      if (error) {
+        toast.error(error.message || "Unable to sign out. Please try again.");
+        return;
+      }
+
+      toast.success("Signed out successfully.");
+      router.push("/");
+      router.refresh();
+    } catch {
+      toast.error("Unable to sign out. Please try again.");
+    } finally {
+      setIsSigningOut(false);
+    }
   };
 
-  const dashboardHref = user ? ROLE_DASHBOARD_ROUTES[user.role] : null;
-  const displayName = user ? getUserDisplayName(user) : "";
-  const roleLabel = user ? ROLE_LABELS[user.role] : "";
-  const roleBadgeClass = user ? ROLE_BADGE_STYLES[user.role] : "";
+  const dashboardHref = resolvedUser ? ROLE_DASHBOARD_ROUTES[resolvedUser.role] : null;
+  const displayName = resolvedUser ? getUserDisplayName(resolvedUser) : "";
+  const roleLabel = resolvedUser ? ROLE_LABELS[resolvedUser.role] : "";
+  const roleBadgeClass = resolvedUser ? ROLE_BADGE_STYLES[resolvedUser.role] : "";
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-card/95 backdrop-blur-sm">
@@ -192,10 +242,11 @@ export function Navbar({
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:px-3.5 ${active
-                  ? "bg-primary/10 font-semibold text-primary"
-                  : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
-                  }`}
+                className={`rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:px-3.5 ${
+                  active
+                    ? "bg-primary/10 font-semibold text-primary"
+                    : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                }`}
               >
                 {item.label}
               </Link>
@@ -203,18 +254,21 @@ export function Navbar({
           })}
         </nav>
 
-        {/* Desktop Right Side: Authenticated vs Guest */}
-        {user && dashboardHref ? (
+        {/* Desktop Right Side */}
+        {showSessionLoading ? (
+          <AuthAreaSkeleton />
+        ) : resolvedUser && dashboardHref ? (
           <div className="hidden md:flex md:items-center md:gap-2 lg:gap-3">
             <Link
               href={dashboardHref}
               aria-current={
                 isRouteActive(pathname, dashboardHref) ? "page" : undefined
               }
-              className={`rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isRouteActive(pathname, dashboardHref)
-                ? "bg-primary/10 font-semibold text-primary"
-                : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
-                }`}
+              className={`rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                isRouteActive(pathname, dashboardHref)
+                  ? "bg-primary/10 font-semibold text-primary"
+                  : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+              }`}
             >
               Dashboard
             </Link>
@@ -222,14 +276,13 @@ export function Navbar({
             <Link
               href="/dashboard/profile"
               aria-current={
-                isRouteActive(pathname, "/dashboard/profile")
-                  ? "page"
-                  : undefined
+                isRouteActive(pathname, "/dashboard/profile") ? "page" : undefined
               }
-              className={`rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isRouteActive(pathname, "/dashboard/profile")
-                ? "bg-primary/10 font-semibold text-primary"
-                : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
-                }`}
+              className={`rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                isRouteActive(pathname, "/dashboard/profile")
+                  ? "bg-primary/10 font-semibold text-primary"
+                  : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+              }`}
             >
               Update Profile
             </Link>
@@ -237,7 +290,7 @@ export function Navbar({
             <ThemeToggle className="h-9 w-9 shrink-0" />
 
             <div className="flex items-center gap-2 border-l border-border pl-3">
-              <UserAvatar image={user.image} displayName={displayName} />
+              <UserAvatar image={resolvedUser.image} displayName={displayName} />
               <div className="hidden lg:flex lg:flex-col lg:leading-tight">
                 <span className="max-w-32.5 truncate text-sm font-semibold text-foreground">
                   {displayName}
@@ -253,10 +306,10 @@ export function Navbar({
             <button
               type="button"
               onClick={handleSignOut}
-              disabled={isSigningOut}
+              disabled={signingOut}
               className="rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isSigningOut ? "Signing Out..." : "Sign Out"}
+              {signingOut ? "Signing Out..." : "Sign Out"}
             </button>
           </div>
         ) : (
@@ -281,40 +334,18 @@ export function Navbar({
         <button
           type="button"
           onClick={toggleMenu}
-          aria-label={
-            isMobileMenuOpen
-              ? "Close navigation menu"
-              : "Open navigation menu"
-          }
+          aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={isMobileMenuOpen}
           aria-controls="mobile-navigation"
           className="inline-flex items-center justify-center rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
         >
           {isMobileMenuOpen ? (
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-6 w-6"
-            >
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
               <path d="M18 6 6 18" />
               <path d="m6 6 12 12" />
             </svg>
           ) : (
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-6 w-6"
-            >
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
               <line x1="4" x2="20" y1="6" y2="6" />
               <line x1="4" x2="20" y1="12" y2="12" />
               <line x1="4" x2="20" y1="18" y2="18" />
@@ -325,10 +356,7 @@ export function Navbar({
 
       {/* Mobile Navigation Drawer */}
       {isMobileMenuOpen && (
-        <div
-          id="mobile-navigation"
-          className="border-t border-border bg-card px-4 pb-5 pt-3 md:hidden"
-        >
+        <div id="mobile-navigation" className="border-t border-border bg-card px-4 pb-5 pt-3 md:hidden">
           <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
             {PUBLIC_NAV_ITEMS.map((item) => {
               const active = isRouteActive(pathname, item.href);
@@ -338,10 +366,11 @@ export function Navbar({
                   href={item.href}
                   onClick={closeMenu}
                   aria-current={active ? "page" : undefined}
-                  className={`rounded-lg px-3.5 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${active
-                    ? "bg-primary/10 font-semibold text-primary"
-                    : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
-                    }`}
+                  className={`rounded-lg px-3.5 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    active
+                      ? "bg-primary/10 font-semibold text-primary"
+                      : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                  }`}
                 >
                   {item.label}
                 </Link>
@@ -349,18 +378,23 @@ export function Navbar({
             })}
           </nav>
 
-          {user && dashboardHref ? (
+          {showSessionLoading ? (
+            <div className="mt-4 border-t border-border pt-4" aria-hidden="true">
+              <div className="h-12 rounded-lg bg-muted animate-pulse" />
+              <div className="mt-3 h-10 rounded-lg bg-muted animate-pulse" />
+            </div>
+          ) : resolvedUser && dashboardHref ? (
             <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
               <div className="flex items-center justify-between gap-3 rounded-lg bg-muted/60 px-3 py-2.5">
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <UserAvatar image={user.image} displayName={displayName} />
+                  <UserAvatar image={resolvedUser.image} displayName={displayName} />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-foreground">
                       {displayName}
                     </p>
-                    {user.email && (
+                    {resolvedUser.email && (
                       <p className="truncate text-xs text-muted-foreground">
-                        {user.email}
+                        {resolvedUser.email}
                       </p>
                     )}
                   </div>
@@ -380,13 +414,12 @@ export function Navbar({
               <Link
                 href={dashboardHref}
                 onClick={closeMenu}
-                aria-current={
-                  isRouteActive(pathname, dashboardHref) ? "page" : undefined
-                }
-                className={`rounded-lg px-3.5 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isRouteActive(pathname, dashboardHref)
-                  ? "bg-primary/10 font-semibold text-primary"
-                  : "font-medium text-foreground hover:bg-muted"
-                  }`}
+                aria-current={isRouteActive(pathname, dashboardHref) ? "page" : undefined}
+                className={`rounded-lg px-3.5 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  isRouteActive(pathname, dashboardHref)
+                    ? "bg-primary/10 font-semibold text-primary"
+                    : "font-medium text-foreground hover:bg-muted"
+                }`}
               >
                 Dashboard
               </Link>
@@ -394,15 +427,12 @@ export function Navbar({
               <Link
                 href="/dashboard/profile"
                 onClick={closeMenu}
-                aria-current={
+                aria-current={isRouteActive(pathname, "/dashboard/profile") ? "page" : undefined}
+                className={`rounded-lg px-3.5 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   isRouteActive(pathname, "/dashboard/profile")
-                    ? "page"
-                    : undefined
-                }
-                className={`rounded-lg px-3.5 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isRouteActive(pathname, "/dashboard/profile")
-                  ? "bg-primary/10 font-semibold text-primary"
-                  : "font-medium text-foreground hover:bg-muted"
-                  }`}
+                    ? "bg-primary/10 font-semibold text-primary"
+                    : "font-medium text-foreground hover:bg-muted"
+                }`}
               >
                 Update Profile
               </Link>
@@ -410,10 +440,10 @@ export function Navbar({
               <button
                 type="button"
                 onClick={handleSignOut}
-                disabled={isSigningOut}
+                disabled={signingOut}
                 className="mt-1 w-full rounded-lg border border-border bg-card px-4 py-2.5 text-center text-sm font-medium text-foreground transition-colors hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {isSigningOut ? "Signing Out..." : "Sign Out"}
+                {signingOut ? "Signing Out..." : "Sign Out"}
               </button>
             </div>
           ) : (
