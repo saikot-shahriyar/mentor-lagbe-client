@@ -1,3 +1,4 @@
+import { getAuthToken } from "@/lib/auth-token";
 import type { PaginationMeta } from "@/types";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -128,4 +129,38 @@ export async function apiFetchPaginated<T>(
     data: payload.data as T,
     pagination: payload.pagination,
   };
+}
+
+async function getRequiredAuthToken(): Promise<string> {
+  const result = await getAuthToken();
+  if (result.error || !result.token) {
+    throw new ApiError(
+      result.error?.message ?? "Unable to retrieve authentication token.",
+      result.error?.status ?? 401,
+    );
+  }
+  return result.token;
+}
+
+/**
+ * Authenticated JSON API request.
+ * Retrieves a BetterAuth JWT on demand and sends it as `Authorization: Bearer <token>`.
+ */
+export async function apiFetchAuth<T>(
+  path: string,
+  options: ApiFetchOptions = {},
+): Promise<T> {
+  const token = options.token ?? (await getRequiredAuthToken());
+  return apiFetch<T>(path, { ...options, token });
+}
+
+/**
+ * Authenticated paginated JSON API request.
+ */
+export async function apiFetchPaginatedAuth<T>(
+  path: string,
+  options: ApiFetchOptions = {},
+): Promise<PaginatedResult<T>> {
+  const token = options.token ?? (await getRequiredAuthToken());
+  return apiFetchPaginated<T>(path, { ...options, token });
 }
