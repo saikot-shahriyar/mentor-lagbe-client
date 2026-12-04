@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MentorLagbe – Smart Tuition & Mentorship Platform
 
-## Getting Started
+## Project Name
+**MentorLagbe**
 
-First, run the development server:
+## Project Purpose
+MentorLagbe is a full-stack tuition management platform that connects students with qualified tutors. Students can browse and apply for tuition opportunities, while tutors can create and manage tuition listings and handle student applications. Admins manage users, moderate tuition listings, and monitor platform transactions. The platform also offers secure Pro Plan subscriptions through Stripe.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Live URL
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Admin Credentials
+- **Email:** 
+- **Password:** 
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Key Features
+- Role-based authentication for Students, Tutors, and Admins.
+- Browse approved tuition listings with server-side search and filters.
+- Detailed tuition pages with student application functionality.
+- Tutor dashboard to create, update, and manage tuition listings.
+- Student dashboard to track and manage applications.
+- Admin dashboard for user management and tuition approval.
+- Free and Pro subscription plans for Students and Tutors.
+- Secure Stripe Checkout and payment integration.
+- Image uploading through the ImgBB API.
+- JWT-based authentication and role-based API authorization.
+- Responsive design for mobile, tablet, and desktop devices.
 
-## Learn More
+## NPM Packages Used
 
-To learn more about Next.js, take a look at the following resources:
+**Frontend:**
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- BetterAuth
+- Sonner
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Backend:**
+- Express.js
+- MongoDB
+- BetterAuth
+- JSON Web Token (jsonwebtoken)
+- Stripe
+- CORS
+- dotenv

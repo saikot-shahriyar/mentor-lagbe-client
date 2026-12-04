@@ -63,7 +63,7 @@ export function TuitionCard({
         <h3 className="text-xl font-bold">{title}</h3>
         {location && <p className="text-sm text-muted-foreground">{location}</p>}
         <p className="text-sm text-muted-foreground">Tutor: {tutorName}</p>
-        <p className="text-sm font-semibold">Monthly Fee: ${monthlyFee}/mo</p>
+        <p className="text-sm font-semibold">Monthly Fee: ৳{monthlyFee.toLocaleString()}/mo</p>
 
         <Link
           href={`/tuitions/${id}`}
