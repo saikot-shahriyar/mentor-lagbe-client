@@ -36,6 +36,30 @@ export interface Tuition {
   createdAt: string;
 }
 
+export interface PublicTuitionTutor {
+  name?: string;
+  image?: string | null;
+  bio?: string | null;
+}
+
+export interface PublicTuitionDetails {
+  _id: string;
+  title: string;
+  subject: string;
+  classLevel: string;
+  mode: TuitionMode;
+  location?: string;
+  monthlyFee: number;
+  daysPerWeek?: number;
+  bannerImage?: string;
+  description?: string;
+  tutorName: string;
+  approvalStatus: TuitionApprovalStatus;
+  isActive: boolean;
+  createdAt: string;
+  tutor?: PublicTuitionTutor;
+}
+
 export type ApplicationStatus = "pending" | "accepted" | "rejected";
 
 export interface Application {
