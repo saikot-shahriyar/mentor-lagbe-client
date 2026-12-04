@@ -6,6 +6,7 @@ import { useState } from "react";
 import {
   BookOpenCheck,
   CreditCard,
+  FileText,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -20,7 +21,7 @@ import type { AuthUser } from "@/lib/auth-client";
 export interface DashboardNavItem {
   label: string;
   href: string;
-  icon: "overview" | "users" | "tuitions" | "transactions";
+  icon: "overview" | "users" | "tuitions" | "transactions" | "applications";
 }
 
 const icons = {
@@ -28,6 +29,7 @@ const icons = {
   users: Users,
   tuitions: BookOpenCheck,
   transactions: CreditCard,
+  applications: FileText,
 } as const;
 
 function isActive(pathname: string, href: string) {
@@ -47,6 +49,8 @@ export function DashboardShell({
   title,
   onSignOut,
   isSigningOut,
+  sidebarLabel = "Admin",
+  subtitle = "MentorLagbe Admin Dashboard",
   children,
 }: {
   user: AuthUser;
@@ -54,6 +58,8 @@ export function DashboardShell({
   title: string;
   onSignOut: () => Promise<void> | void;
   isSigningOut: boolean;
+  sidebarLabel?: string;
+  subtitle?: string;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -116,7 +122,7 @@ export function DashboardShell({
           <div className="space-y-6">
             {profile}
             <div>
-              <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Admin</p>
+              <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{sidebarLabel}</p>
               {nav}
             </div>
           </div>
@@ -172,7 +178,7 @@ export function DashboardShell({
               </button>
               <div>
                 <p className="text-sm font-semibold text-foreground">{title}</p>
-                <p className="text-xs text-muted-foreground">MentorLagbe Admin Dashboard</p>
+                <p className="text-xs text-muted-foreground">{subtitle}</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
