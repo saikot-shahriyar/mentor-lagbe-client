@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Mail, MapPin, Phone } from "lucide-react";
 
 interface FooterLink {
   label: string;
@@ -11,17 +12,44 @@ interface SocialLink {
   icon: "facebook" | "instagram" | "linkedin" | "x";
 }
 
+interface ContactItem {
+  label: string;
+  value: string;
+  href: string;
+  icon: "mail" | "phone" | "mapPin";
+  external?: boolean;
+}
+
 const QUICK_LINKS: FooterLink[] = [
   { label: "Home", href: "/" },
   { label: "Browse Tuitions", href: "/tuitions" },
   { label: "Pricing", href: "/pricing" },
   { label: "How It Works", href: "/about" },
-];
-
-const ACCOUNT_LINKS: FooterLink[] = [
+  { label: "Contact & Support", href: "/about" },
   { label: "Sign In", href: "/sign-in" },
   { label: "Sign Up", href: "/sign-up" },
-  { label: "Contact & Support", href: "/about" },
+];
+
+const CONTACT_ITEMS: ContactItem[] = [
+  {
+    label: "Email",
+    value: "hello@mentorlagbe.com",
+    href: "mailto:hello@mentorlagbe.com",
+    icon: "mail",
+  },
+  {
+    label: "Phone",
+    value: "+8801736-XXXXXX",
+    href: "tel:+8801736XXXXXX",
+    icon: "phone",
+  },
+  {
+    label: "Location",
+    value: "Bosua, Rajshahi, Bangladesh",
+    href: "https://www.google.com/maps/search/?api=1&query=Bosua%2C+Rajshahi%2C+Bangladesh",
+    icon: "mapPin",
+    external: true,
+  },
 ];
 
 // Placeholder social destinations; replace with official MentorLagbe URLs when available.
@@ -31,6 +59,19 @@ const SOCIAL_LINKS: SocialLink[] = [
   { name: "LinkedIn", href: "https://linkedin.com", icon: "linkedin" },
   { name: "X", href: "https://x.com", icon: "x" },
 ];
+
+function ContactIcon({ icon }: { icon: ContactItem["icon"] }) {
+  const className = "h-4 w-4 shrink-0";
+
+  switch (icon) {
+    case "mail":
+      return <Mail aria-hidden="true" className={className} />;
+    case "phone":
+      return <Phone aria-hidden="true" className={className} />;
+    case "mapPin":
+      return <MapPin aria-hidden="true" className={className} />;
+  }
+}
 
 function SocialIcon({ icon }: { icon: SocialLink["icon"] }) {
   switch (icon) {
@@ -98,7 +139,6 @@ function SocialIcon({ icon }: { icon: SocialLink["icon"] }) {
 }
 
 export function Footer() {
-
   const currentYear = new Date().getFullYear();
 
   return (
@@ -147,7 +187,7 @@ export function Footer() {
             <nav aria-label="Footer quick links" className="mt-4">
               <ul className="space-y-2.5">
                 {QUICK_LINKS.map((link) => (
-                  <li key={link.href}>
+                  <li key={`${link.href}-${link.label}`}>
                     <Link
                       href={link.href}
                       className="rounded-sm text-sm text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -160,25 +200,36 @@ export function Footer() {
             </nav>
           </div>
 
-          {/* Account & Contact */}
+          {/* Contact Information */}
           <div>
             <h2 className="text-sm font-semibold tracking-wide text-foreground">
-              Platform &amp; Contact
+              Contact Information
             </h2>
-            <nav aria-label="Platform and contact links" className="mt-4">
-              <ul className="space-y-2.5">
-                {ACCOUNT_LINKS.map((link) => (
-                  <li key={link.label}>
-                    <Link
-                      href={link.href}
-                      className="rounded-sm text-sm text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+            <ul className="mt-4 space-y-3">
+              {CONTACT_ITEMS.map((item) => (
+                <li key={item.label}>
+                  <a
+                    href={item.href}
+                    target={item.external ? "_blank" : undefined}
+                    rel={item.external ? "noopener noreferrer" : undefined}
+                    aria-label={`${item.label}: ${item.value}`}
+                    className="group flex items-start gap-3 rounded-sm text-sm text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition-colors group-hover:border-primary/40 group-hover:bg-primary/10 group-hover:text-primary">
+                      <ContactIcon icon={item.icon} />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-xs font-medium uppercase tracking-wide text-foreground/70">
+                        {item.label}
+                      </span>
+                      <span className="block break-words leading-relaxed">
+                        {item.value}
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
 
           {/* Social Links */}
