@@ -1,4 +1,12 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { apiFetchAuth } from "@/lib/api";
+import { useAuthSession } from "@/hooks/use-auth-session";
 import { HomeSection, SectionHeader } from "./home-section";
 
 interface PricingPlan {
@@ -64,11 +72,104 @@ const PRICING_PLANS: PricingPlan[] = [
   },
 ];
 
+type CheckoutResponse = {
+  sessionId: string;
+  url: string;
+};
+
 function PricingCard({ plan }: { plan: PricingPlan }) {
+  const router = useRouter();
+  const { user, status } = useAuthSession();
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
+
   const isPro = plan.price > 0;
+  const isStudentProCard = plan.id === "student-pro";
+  const isTutorProCard = plan.id === "tutor-pro";
   const badge = plan.highlighted ? (plan.price === 10 ? "Most Popular" : "Best Value") : undefined;
   const freeCtaClassName =
     "inline-flex h-11 items-center justify-center rounded-lg border border-border bg-card px-6 text-sm font-semibold text-foreground shadow-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
+
+  const handleProCheckout = async () => {
+    if (status !== "authenticated" || !user) {
+      router.push("/sign-in");
+      return;
+    }
+
+    if (user.role === "admin") {
+      toast.error("Admins cannot purchase Pro plans.");
+      return;
+    }
+
+    if (user.plan === "pro") {
+      toast.message("You already have a Pro plan.");
+      return;
+    }
+
+    // Role must match the card intent for clarity; backend still enforces by role/pricing.
+    if (isStudentProCard && user.role !== "student") {
+      toast.error("This plan is for students. Use the Tutor Pro plan if you are a tutor.");
+      return;
+    }
+    if (isTutorProCard && user.role !== "tutor") {
+      toast.error("This plan is for tutors. Use the Student Pro plan if you are a student.");
+      return;
+    }
+
+    setIsCheckingOut(true);
+    try {
+      const data = await apiFetchAuth<CheckoutResponse>("/api/payments/checkout", {
+        method: "POST",
+      });
+
+      if (!data?.url || typeof data.url !== "string") {
+        toast.error("Could not start checkout. Please try again.");
+        return;
+      }
+
+      window.location.assign(data.url);
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Failed to start checkout. Please try again.";
+      toast.error(message);
+    } finally {
+      setIsCheckingOut(false);
+    }
+  };
+
+  let proButtonLabel = plan.ctaLabel;
+  let proButtonDisabled = true;
+  let proButtonTitle: string | undefined;
+
+  if (isPro) {
+    if (status === "loading") {
+      proButtonLabel = "Loading...";
+      proButtonDisabled = true;
+    } else if (status !== "authenticated" || !user) {
+      proButtonLabel = plan.ctaLabel;
+      proButtonDisabled = false;
+    } else if (user.role === "admin") {
+      proButtonLabel = "Not available for admins";
+      proButtonDisabled = true;
+    } else if (user.plan === "pro") {
+      proButtonLabel = "Already Pro";
+      proButtonDisabled = true;
+    } else if (isStudentProCard && user.role === "student") {
+      proButtonLabel = isCheckingOut ? "Redirecting..." : plan.ctaLabel;
+      proButtonDisabled = isCheckingOut;
+    } else if (isTutorProCard && user.role === "tutor") {
+      proButtonLabel = isCheckingOut ? "Redirecting..." : plan.ctaLabel;
+      proButtonDisabled = isCheckingOut;
+    } else if (isStudentProCard && user.role === "tutor") {
+      proButtonLabel = "For students only";
+      proButtonDisabled = true;
+    } else if (isTutorProCard && user.role === "student") {
+      proButtonLabel = "For tutors only";
+      proButtonDisabled = true;
+    } else {
+      proButtonLabel = plan.ctaLabel;
+      proButtonDisabled = false;
+    }
+  }
 
   return (
     <div
@@ -113,10 +214,16 @@ function PricingCard({ plan }: { plan: PricingPlan }) {
       {isPro ? (
         <button
           type="button"
-          disabled
-          className="inline-flex h-11 items-center justify-center rounded-lg bg-primary/10 px-6 text-sm font-semibold text-primary/70 opacity-60 cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          onClick={handleProCheckout}
+          disabled={proButtonDisabled}
+          title={proButtonTitle}
+          className={`inline-flex h-11 items-center justify-center rounded-lg px-6 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+            proButtonDisabled
+              ? "cursor-not-allowed bg-primary/10 text-primary/70 opacity-60"
+              : "bg-primary text-primary-foreground hover:bg-primary/90"
+          }`}
         >
-          Coming Soon
+          {proButtonLabel}
         </button>
       ) : (
         <Link href={plan.href} className={freeCtaClassName}>
