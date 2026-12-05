@@ -38,6 +38,8 @@ const NAV_BY_ROLE: Record<Role, { items: DashboardNavItem[]; label: string; subt
     subtitle: "MentorLagbe Tutor Dashboard",
     items: [
       { label: "Overview", href: "/dashboard/tutor", icon: "overview" },
+      { label: "Post Tuition", href: "/dashboard/tutor/post-tuition", icon: "tuitions" },
+      { label: "My Tuitions", href: "/dashboard/tutor/my-tuitions", icon: "tuitions" },
       { label: "Applicants", href: "/dashboard/tutor/applicants", icon: "users" },
     ],
   },

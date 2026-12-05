@@ -7,8 +7,8 @@ MentorLagbe is a full-stack tuition management platform that connects students w
 
 
 ## Admin Credentials
-- **Email:** 
-- **Password:** 
+- **Email:** shahriyar@mentorlagbe.com
+- **Password:** fhfX12hg@jfgM
 
 ## Key Features
 - Role-based authentication for Students, Tutors, and Admins.

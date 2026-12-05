@@ -11,6 +11,8 @@ import { signOut } from "@/lib/auth-client";
 
 const tutorNavItems: DashboardNavItem[] = [
   { label: "Overview", href: "/dashboard/tutor", icon: "overview" },
+  { label: "Post Tuition", href: "/dashboard/tutor/post-tuition", icon: "tuitions" },
+  { label: "My Tuitions", href: "/dashboard/tutor/my-tuitions", icon: "tuitions" },
   { label: "Applicants", href: "/dashboard/tutor/applicants", icon: "users" },
 ];
 
