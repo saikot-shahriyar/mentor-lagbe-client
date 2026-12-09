@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { BookmarkButton } from "@/components/tuitions/bookmark-button";
+
 export interface TuitionCardProps {
   id: string;
   title: string;
@@ -48,16 +50,19 @@ export function TuitionCard({
       )}
 
       <div className="mt-4 flex flex-1 flex-col space-y-3">
-        <div className="flex flex-wrap gap-2">
-          <span className="inline-flex items-center rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-            {subject}
-          </span>
-          <span className="inline-flex items-center rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
-            Class Level: {classLevel}
-          </span>
-          <span className="inline-flex items-center rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
-            Mode: {mode}
-          </span>
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-wrap gap-2">
+            <span className="inline-flex items-center rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+              {subject}
+            </span>
+            <span className="inline-flex items-center rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+              Class Level: {classLevel}
+            </span>
+            <span className="inline-flex items-center rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+              Mode: {mode}
+            </span>
+          </div>
+          <BookmarkButton tuitionId={id} size="sm" className="mt-0.5" />
         </div>
 
         <h3 className="text-xl font-bold">{title}</h3>

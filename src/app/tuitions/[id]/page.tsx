@@ -21,6 +21,7 @@ import {
 
 import { ApiError, apiFetch, apiFetchAuth } from "@/lib/api";
 import { useAuthSession } from "@/hooks/use-auth-session";
+import { BookmarkButton } from "@/components/tuitions/bookmark-button";
 import type { Application, PublicTuitionDetails } from "@/types";
 
 function formatFee(amount: number): string {
@@ -292,22 +293,30 @@ export default function TuitionDetailsPage() {
 
         <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-3">
           <div className="lg:col-span-2">
-            <div className="flex flex-wrap gap-2">
-              <span className="inline-flex items-center rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-                {tuition.subject}
-              </span>
-              <span className="inline-flex items-center rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
-                Class: {tuition.classLevel}
-              </span>
-              <span className="inline-flex items-center rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
-                {tuition.mode}
-              </span>
-              <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300">
-                Approved
-              </span>
-            </div>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div className="min-w-0">
+                <div className="flex flex-wrap gap-2">
+                  <span className="inline-flex items-center rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                    {tuition.subject}
+                  </span>
+                  <span className="inline-flex items-center rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+                    Class: {tuition.classLevel}
+                  </span>
+                  <span className="inline-flex items-center rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+                    {tuition.mode}
+                  </span>
+                  <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300">
+                    Approved
+                  </span>
+                </div>
 
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{tuition.title}</h1>
+                <h1 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{tuition.title}</h1>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-3">
+                <BookmarkButton tuitionId={tuition._id} showLabel className="sm:self-start" />
+              </div>
+            </div>
             <p className="mt-2 text-sm text-muted-foreground">Posted on {formatDate(tuition.createdAt)}</p>
 
             <div className="mt-8 grid gap-5 sm:grid-cols-2">

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   BookOpenCheck,
+  Bookmark,
   CreditCard,
   FileText,
   LayoutDashboard,
@@ -19,7 +20,7 @@ import type { AuthUser } from "@/lib/auth-client";
 export interface DashboardNavItem {
   label: string;
   href: string;
-  icon: "overview" | "users" | "tuitions" | "transactions" | "applications";
+  icon: "overview" | "users" | "tuitions" | "transactions" | "applications" | "bookmarks";
 }
 
 const icons = {
@@ -28,6 +29,7 @@ const icons = {
   tuitions: BookOpenCheck,
   transactions: CreditCard,
   applications: FileText,
+  bookmarks: Bookmark,
 } as const;
 
 function isActive(pathname: string, href: string) {

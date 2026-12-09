@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useTheme } from "next-themes";
 import { Toaster } from "sonner";
 import { ThemeProvider } from "@/providers/theme-provider";
+import { BookmarksProvider } from "@/hooks/use-bookmarks";
 
 interface ProvidersProps {
   children: ReactNode;
@@ -33,8 +34,10 @@ function ThemedToaster() {
 export function Providers({ children }: ProvidersProps) {
   return (
     <ThemeProvider>
-      {children}
-      <ThemedToaster />
+      <BookmarksProvider>
+        {children}
+        <ThemedToaster />
+      </BookmarksProvider>
     </ThemeProvider>
   );
 }

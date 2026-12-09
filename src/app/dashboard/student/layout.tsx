@@ -11,6 +11,7 @@ import { useAuthSession } from "@/hooks/use-auth-session";
 const studentNavItems: DashboardNavItem[] = [
   { label: "Overview", href: "/dashboard/student", icon: "overview" },
   { label: "My Applications", href: "/dashboard/student/my-applications", icon: "applications" },
+  { label: "Saved Tuitions", href: "/dashboard/student/saved-tuitions", icon: "bookmarks" },
 ];
 
 function getTitle(pathname: string): string {

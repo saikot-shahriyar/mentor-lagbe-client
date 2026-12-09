@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -51,6 +51,9 @@ function getErrorMessage(error: unknown): string {
 
 export function SignInForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextParam = searchParams.get("next");
+  const safeNext = nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/";
   const [values, setValues] = useState<SignInFormValues>(initialValues);
   const [errors, setErrors] = useState<SignInErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -89,7 +92,7 @@ export function SignInForm() {
       }
 
       toast.success("Signed in successfully.");
-      router.push("/");
+      router.push(safeNext);
       router.refresh();
     } catch (error) {
       toast.error(getErrorMessage(error));

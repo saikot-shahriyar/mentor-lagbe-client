@@ -108,3 +108,36 @@ export interface PaginationMeta {
   hasPreviousPage: boolean;
   hasNextPage: boolean;
 }
+
+export interface BookmarkedTuition {
+  _id: string;
+  title: string;
+  subject: string;
+  classLevel: string;
+  mode: TuitionMode;
+  location?: string;
+  monthlyFee: number;
+  daysPerWeek?: number;
+  bannerImage?: string;
+  description?: string;
+  tutorName: string;
+  approvalStatus: TuitionApprovalStatus;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface BookmarkListData {
+  bookmarks: BookmarkedTuition[];
+  bookmarkCount: number;
+  plan: Plan;
+  limit: number | null;
+}
+
+export interface BookmarkMutationData {
+  tuitionId: string;
+  bookmarked: boolean;
+  removed?: boolean;
+  bookmarkCount: number;
+  plan: Plan;
+  limit: number | null;
+}
