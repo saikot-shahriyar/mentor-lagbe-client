@@ -8,7 +8,6 @@ import {
   CreditCard,
   FileText,
   LayoutDashboard,
-  LogOut,
   Menu,
   Shield,
   Users,
@@ -46,8 +45,6 @@ export function DashboardShell({
   user,
   navItems,
   title,
-  onSignOut,
-  isSigningOut,
   sidebarLabel = "Admin",
   subtitle = "MentorLagbe Admin Dashboard",
   children,
@@ -55,8 +52,6 @@ export function DashboardShell({
   user: AuthUser;
   navItems: DashboardNavItem[];
   title: string;
-  onSignOut: () => Promise<void> | void;
-  isSigningOut: boolean;
   sidebarLabel?: string;
   subtitle?: string;
   children: React.ReactNode;
@@ -117,7 +112,7 @@ export function DashboardShell({
     <div className="min-h-[calc(100vh-4rem)] bg-background">
       <div className="mx-auto flex max-w-[1600px]">
         {/* Desktop sidebar */}
-        <aside className="hidden w-72 shrink-0 border-r border-border bg-card lg:flex lg:min-h-[calc(100vh-4rem)] lg:flex-col lg:justify-between lg:p-5">
+        <aside className="hidden w-72 shrink-0 border-r border-border bg-card lg:flex lg:min-h-[calc(100vh-4rem)] lg:flex-col lg:p-5">
           <div className="space-y-6">
             {profile}
             <div>
@@ -125,22 +120,13 @@ export function DashboardShell({
               {nav}
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => void onSignOut()}
-            disabled={isSigningOut}
-            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-border px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
-          >
-            <LogOut className="h-4 w-4" aria-hidden="true" />
-            {isSigningOut ? "Signing out..." : "Sign Out"}
-          </button>
         </aside>
 
         {/* Mobile sidebar */}
         {mobileOpen && (
           <div className="fixed inset-0 z-50 lg:hidden">
             <button aria-label="Close menu" className="absolute inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
-            <aside className="absolute left-0 top-0 flex h-full w-80 max-w-[85vw] flex-col justify-between border-r border-border bg-card p-5 shadow-xl">
+            <aside className="absolute left-0 top-0 flex h-full w-80 max-w-[85vw] flex-col border-r border-border bg-card p-5 shadow-xl">
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-semibold text-foreground">Dashboard</span>
@@ -151,21 +137,12 @@ export function DashboardShell({
                 {profile}
                 {nav}
               </div>
-              <button
-                type="button"
-                onClick={() => void onSignOut()}
-                disabled={isSigningOut}
-                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-border px-3 py-2.5 text-sm font-medium text-foreground hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
-              >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
-                {isSigningOut ? "Signing out..." : "Sign Out"}
-              </button>
             </aside>
           </div>
         )}
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex h-16 items-center justify-between border-b border-border bg-card px-4 sm:px-6 lg:px-8">
+          <div className="flex h-16 items-center border-b border-border bg-card px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-3">
               <button
                 type="button"
@@ -175,15 +152,10 @@ export function DashboardShell({
               >
                 <Menu className="h-5 w-5" />
               </button>
-              <div>
-                <p className="text-sm font-semibold text-foreground">{title}</p>
-                <p className="text-xs text-muted-foreground">{subtitle}</p>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-foreground">{title}</p>
+                <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
               </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="hidden rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-xs font-medium capitalize text-primary sm:inline-flex">
-                {user.role}
-              </span>
             </div>
           </div>
           <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>

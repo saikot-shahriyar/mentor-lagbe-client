@@ -9,7 +9,6 @@ import { DashboardShell, type DashboardNavItem } from "@/components/dashboard/da
 import { useAuthSession } from "@/hooks/use-auth-session";
 import { apiFetchAuth } from "@/lib/api";
 import { getAuthToken } from "@/lib/auth-token";
-import { signOut } from "@/lib/auth-client";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Role } from "@/types";
 
@@ -80,7 +79,7 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [isSigningOut, setIsSigningOut] = useState(false);
+
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -118,21 +117,7 @@ export default function ProfilePage() {
     return () => { mounted = false; };
   }, [status]);
 
-  const handleSignOut = async () => {
-    if (isSigningOut) return;
-    setIsSigningOut(true);
-    try {
-      const { error: signOutError } = await signOut();
-      if (signOutError) { toast.error(signOutError.message || "Unable to sign out."); return; }
-      toast.success("Signed out successfully.");
-      router.push("/");
-      router.refresh();
-    } catch {
-      toast.error("Unable to sign out.");
-    } finally {
-      setIsSigningOut(false);
-    }
-  };
+
 
   const onFileChange = (file: File | null) => {
     setFieldErrors((p) => ({ ...p, image: undefined }));
@@ -225,8 +210,6 @@ export default function ProfilePage() {
       title="Update Profile"
       sidebarLabel={nav.label}
       subtitle={nav.subtitle}
-      onSignOut={handleSignOut}
-      isSigningOut={isSigningOut}
     >
       <div className="space-y-6">
         <div>
