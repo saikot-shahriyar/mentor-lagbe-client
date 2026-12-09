@@ -8,7 +8,6 @@ import DashboardLoading from "../loading";
 import { DashboardShell, type DashboardNavItem } from "@/components/dashboard/dashboard-shell";
 import { useAuthSession } from "@/hooks/use-auth-session";
 import { apiFetchAuth } from "@/lib/api";
-import { getAuthToken } from "@/lib/auth-token";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Role } from "@/types";
 
@@ -55,7 +54,22 @@ const NAV_BY_ROLE: Record<Role, { items: DashboardNavItem[]; label: string; subt
 };
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+const ALLOWED_TYPES = new Set(["image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif"]);
+const ALLOWED_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".gif"];
+
+function getFileExtension(name: string): string {
+  const i = name.lastIndexOf(".");
+  return i >= 0 ? name.slice(i).toLowerCase() : "";
+}
+
+function isAllowedImageFile(file: File): boolean {
+  const type = file.type.trim().toLowerCase();
+  if (type && ALLOWED_TYPES.has(type)) return true;
+  // Some browsers/platforms may provide an empty or non-standard MIME type.
+  // Fall back to extension and let the backend validate actual file content.
+  const ext = getFileExtension(file.name);
+  return ext ? ALLOWED_EXTENSIONS.includes(ext) : type === "";
+}
 
 function validateProfile(name: string, phone: string, bio: string) {
   const errors: { name?: string; phone?: string; bio?: string } = {};
@@ -128,7 +142,7 @@ export default function ProfilePage() {
 
   const handleImageUpload = async () => {
     if (!selectedFile || uploading) return;
-    if (!ALLOWED_TYPES.has(selectedFile.type)) {
+    if (!isAllowedImageFile(selectedFile)) {
       setFieldErrors((p) => ({ ...p, image: "Please select a JPG, PNG, WEBP, or GIF image." }));
       return;
     }
@@ -138,19 +152,16 @@ export default function ProfilePage() {
     }
     setUploading(true);
     try {
-      const tokenResult = await getAuthToken();
-      if (!tokenResult.token) throw new Error(tokenResult.error?.message || "Unable to authenticate upload.");
       const form = new FormData();
       form.append("image", selectedFile);
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/users/me/image`, {
+
+      const data = await apiFetchAuth<{ imageUrl?: string; user?: Profile }>("/api/users/me/image", {
         method: "POST",
-        headers: { Authorization: `Bearer ${tokenResult.token}` },
         body: form,
       });
-      const payload = await res.json().catch(() => null);
-      if (!res.ok || !payload?.success) throw new Error(payload?.message || "Image upload failed.");
-      const nextImage = payload?.data?.imageUrl || payload?.data?.user?.image || "";
-      const nextUser = payload?.data?.user as Profile | undefined;
+
+      const nextImage = data?.imageUrl || data?.user?.image || "";
+      const nextUser = data?.user;
       if (nextUser) setProfile(nextUser);
       if (nextImage) setImageUrl(nextImage);
       onFileChange(null);
@@ -159,7 +170,9 @@ export default function ProfilePage() {
       router.refresh();
       toast.success("Profile image updated.");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed to upload image.");
+      const message = e instanceof Error ? e.message : "Failed to upload image.";
+      console.error("Profile image upload failed:", e);
+      toast.error(message);
     } finally {
       setUploading(false);
     }
