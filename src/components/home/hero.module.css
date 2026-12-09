@@ -1,0 +1,113 @@
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes heroImageIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes heroFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes heroFloatSlow {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(2deg);
+  }
+}
+
+.eyebrow {
+  animation: heroFadeUp 0.6s ease-out both;
+}
+
+.headline {
+  animation: heroFadeUp 0.7s ease-out 0.1s both;
+}
+
+.description {
+  animation: heroFadeUp 0.7s ease-out 0.22s both;
+}
+
+.actions {
+  animation: heroFadeUp 0.7s ease-out 0.34s both;
+}
+
+.trust {
+  animation: heroFadeUp 0.7s ease-out 0.46s both;
+}
+
+.imageWrap {
+  animation: heroImageIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+
+.floatBadge {
+  animation: heroFadeIn 0.7s ease-out 0.7s both, heroFloat 5.5s ease-in-out 1.4s infinite;
+}
+
+.floatAccent {
+  animation: heroFadeIn 0.7s ease-out 0.6s both, heroFloatSlow 7s ease-in-out 1.3s infinite;
+}
+
+.image {
+  transition: transform 0.6s ease;
+}
+
+.imageFrame:hover .image {
+  transform: scale(1.02);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eyebrow,
+  .headline,
+  .description,
+  .actions,
+  .trust,
+  .imageWrap,
+  .floatBadge,
+  .floatAccent {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .image {
+    transition: none !important;
+  }
+
+  .imageFrame:hover .image {
+    transform: none !important;
+  }
+}
