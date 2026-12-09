@@ -282,7 +282,7 @@ export function Navbar({
   const profileMenu =
     resolvedUser && dashboardHref ? (
       <div
-        className="absolute right-0 top-full z-50 mt-2 w-48 origin-top-right rounded-xl border border-border bg-popover p-1.5 shadow-lg animate-in fade-in zoom-in-95 duration-150"
+        className="absolute right-0 top-full z-50 mt-2 w-52 origin-top-right rounded-xl border border-border bg-card p-1.5 shadow-lg shadow-black/5 dark:shadow-black/30"
         role="menu"
         aria-label="Profile menu"
       >
@@ -290,7 +290,7 @@ export function Navbar({
           href={dashboardHref}
           role="menuitem"
           onClick={closeMenu}
-          className="flex w-full items-center rounded-lg px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex w-full items-center rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           Dashboard
         </Link>
@@ -298,16 +298,17 @@ export function Navbar({
           href="/dashboard/profile"
           role="menuitem"
           onClick={closeMenu}
-          className="flex w-full items-center rounded-lg px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex w-full items-center rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           Update Profile
         </Link>
+        <div className="my-1 h-px bg-border/80" role="separator" />
         <button
           type="button"
           role="menuitem"
           onClick={handleSignOut}
           disabled={signingOut}
-          className="flex w-full items-center rounded-lg px-3 py-2 text-left text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex w-full items-center rounded-lg px-3 py-2.5 text-left text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 dark:hover:bg-destructive/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
         >
           {signingOut ? "Signing Out..." : "Sign Out"}
         </button>
@@ -527,7 +528,7 @@ export function Navbar({
                 {profileOpen && (
                   <div
                     id="mobile-profile-menu"
-                    className="mt-2 w-full rounded-xl border border-border bg-popover p-1.5 shadow-sm animate-in fade-in zoom-in-95 duration-150"
+                    className="mt-2 w-full rounded-xl border border-border bg-card p-1.5 shadow-sm shadow-black/5 dark:shadow-black/20"
                     role="menu"
                     aria-label="Profile menu"
                   >
@@ -547,12 +548,13 @@ export function Navbar({
                     >
                       Update Profile
                     </Link>
+                    <div className="my-1 h-px bg-border/80" role="separator" />
                     <button
                       type="button"
                       role="menuitem"
                       onClick={handleSignOut}
                       disabled={signingOut}
-                      className="flex w-full items-center rounded-lg px-3 py-2.5 text-left text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex w-full items-center rounded-lg px-3 py-2.5 text-left text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 dark:hover:bg-destructive/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {signingOut ? "Signing Out..." : "Sign Out"}
                     </button>
