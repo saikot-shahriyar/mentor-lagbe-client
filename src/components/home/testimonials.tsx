@@ -80,8 +80,6 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
       <p className="mt-4 flex-1 text-sm leading-relaxed text-muted-foreground">
         {testimonial.message}
       </p>
-
-      <p className="mt-4 text-xs text-muted-foreground">Sample feedback</p>
     </div>
   );
 }
@@ -95,9 +93,6 @@ export function Testimonials() {
         title="Built for Students and Tutors"
         description="See how MentorLagbe supports structured learning and mentorship."
       />
-      <p className="mt-4 text-sm text-muted-foreground">
-        Sample feedback from early MentorLagbe users — not real customer reviews.
-      </p>
       <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {TESTIMONIALS.map((testimonial) => (
           <TestimonialCard key={testimonial.id} testimonial={testimonial} />
