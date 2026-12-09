@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AlertCircle, CheckCircle2, Clock3, RefreshCw } from "lucide-react";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 
 import { ApiError, apiFetchAuth } from "@/lib/api";
 import { useAuthSession } from "@/hooks/use-auth-session";
@@ -26,6 +26,38 @@ function PaymentSuccessContent() {
   const [verifyState, setVerifyState] = useState<"idle" | "loading" | "confirmed" | "pending" | "error">("idle");
   const [verifyMessage, setVerifyMessage] = useState<string>("");
   const [attempt, setAttempt] = useState(0);
+  // After Stripe redirect the session can appear unavailable briefly (e.g. transient
+  // get-session failure). Retry once before showing the unauthenticated prompt.
+  const sessionRecoveryAttempted = useRef(false);
+  const [sessionCheckDone, setSessionCheckDone] = useState(!sessionId);
+
+  useEffect(() => {
+    if (!sessionId) return;
+    if (status === "loading") return;
+    if (status === "authenticated") {
+      setSessionCheckDone(true);
+      return;
+    }
+    // status === "unauthenticated"
+    if (sessionRecoveryAttempted.current) {
+      setSessionCheckDone(true);
+      return;
+    }
+    sessionRecoveryAttempted.current = true;
+    let cancelled = false;
+    void (async () => {
+      try {
+        await refetch();
+      } finally {
+        if (!cancelled) setSessionCheckDone(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [status, sessionId, refetch]);
+
+  const isCheckingSession = !!sessionId && (!sessionCheckDone || status === "loading");
 
   const canVerify = useMemo(
     () => status === "authenticated" && !!user && !!sessionId && sessionId.trim().length > 0,
@@ -33,6 +65,8 @@ function PaymentSuccessContent() {
   );
 
   useEffect(() => {
+    // Don't attempt verification until we've given session recovery a chance.
+    if (!sessionCheckDone) return;
     if (!canVerify || !sessionId) return;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -50,7 +84,7 @@ function PaymentSuccessContent() {
           setVerifyState("confirmed");
           setVerifyMessage("Payment confirmed. Your Pro subscription is active.");
           // Refresh BetterAuth session so UI picks up any session-side changes.
-          refetch();
+          void refetch();
           return;
         }
         setVerifyState("pending");
@@ -62,6 +96,20 @@ function PaymentSuccessContent() {
       } catch (err) {
         if (cancelled) return;
         const msg = err instanceof ApiError ? err.message : "Could not verify payment status right now.";
+        // If the JWT is missing/expired but the cookie session may still exist, retry once.
+        if (err instanceof ApiError && err.status === 401 && tryIndex === 0) {
+          try {
+            await refetch();
+          } catch {
+            // ignore
+          }
+          if (cancelled) return;
+          // If session recovered, the effect will re-run (canVerify/status changes).
+          // If not, the UI will show the sign-in prompt based on session state.
+          setVerifyState("idle");
+          setVerifyMessage("");
+          return;
+        }
         setVerifyState("error");
         setVerifyMessage(msg);
       }
@@ -72,9 +120,9 @@ function PaymentSuccessContent() {
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-  }, [canVerify, sessionId, attempt, refetch]);
+  }, [canVerify, sessionId, attempt, refetch, sessionCheckDone]);
 
-  if (status === "loading") {
+  if (isCheckingSession) {
     return (
       <div className="mx-auto w-full max-w-2xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="rounded-xl border border-border bg-card p-6 shadow-xs sm:p-8">
