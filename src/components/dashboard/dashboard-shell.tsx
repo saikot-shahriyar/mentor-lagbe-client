@@ -15,7 +15,6 @@ import {
   X,
 } from "lucide-react";
 
-import { ThemeToggle } from "@/components/shared/theme-toggle";
 import type { AuthUser } from "@/lib/auth-client";
 
 export interface DashboardNavItem {
@@ -185,7 +184,6 @@ export function DashboardShell({
               <span className="hidden rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-xs font-medium capitalize text-primary sm:inline-flex">
                 {user.role}
               </span>
-              <ThemeToggle className="h-9 w-9" />
             </div>
           </div>
           <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
