@@ -11,13 +11,6 @@ if (!apiBaseURL) {
   );
 }
 
-/**
- * BetterAuth React client for the MentorLagbe frontend.
- *
- * - Points to the existing backend BetterAuth instance (same origin as API).
- * - Sends cookies/credentials for cross-origin auth requests.
- * - Declares backend additional user fields for TypeScript inference.
- */
 export const authClient = createAuthClient({
   baseURL: apiBaseURL ?? "",
   fetchOptions: {

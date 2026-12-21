@@ -9,13 +9,7 @@ export type AuthTokenResult =
   | { token: string; error: null }
   | { token: null; error: AuthTokenError };
 
-/**
- * Retrieves the current BetterAuth JWT for the active session.
- *
- * - Uses the official `authClient.token()` API (JWT client plugin).
- * - Does not store or cache the token in browser storage.
- * - Returns a typed success/error result.
- */
+
 export async function getAuthToken(): Promise<AuthTokenResult> {
   try {
     const { data, error } = await authClient.token();

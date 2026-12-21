@@ -220,12 +220,12 @@ export function BookmarksProvider({ children }: { children: ReactNode }) {
     try {
       const data = wasBookmarked
         ? await apiFetchAuth<BookmarkMutationData>("/api/users/me/bookmarks/" + encodeURIComponent(tuitionId), {
-            method: "DELETE",
-          })
+          method: "DELETE",
+        })
         : await apiFetchAuth<BookmarkMutationData>("/api/users/me/bookmarks", {
-            method: "POST",
-            body: { tuitionId },
-          });
+          method: "POST",
+          body: { tuitionId },
+        });
 
       if (!mountedRef.current) return { ok: true };
 

@@ -14,10 +14,6 @@ export interface UseAuthSessionResult {
   refetch: () => void;
 }
 
-/**
- * Typed session hook for MentorLagbe.
- * Wraps BetterAuth's reactive `useSession` with app-specific session/user types.
- */
 export function useAuthSession(): UseAuthSessionResult {
   const { data, isPending, error, refetch } = useSession();
 

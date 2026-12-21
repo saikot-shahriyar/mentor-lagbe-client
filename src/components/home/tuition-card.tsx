@@ -15,9 +15,6 @@ export interface TuitionCardProps {
   location?: string;
 }
 
-/**
- * Reusable card displaying a single tuition listing.
- */
 export function TuitionCard({
   id,
   title,
