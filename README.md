@@ -32,3 +32,5 @@ https://mentor-lagbe-client-iota.vercel.app/
 - tailwindcss
 - better-auth
 - sonner
+- lucide-react
+- next-themes
